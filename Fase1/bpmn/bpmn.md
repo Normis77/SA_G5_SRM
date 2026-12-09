@@ -1,0 +1,1 @@
+Diagramas de los 6 procesos (.bpmn), tabla de decision (.dmn), imagenes exportadas y evidencia de ejecucion en Camunda.

@@ -1,0 +1,1 @@
+Diagrama de cadena de valor (Porter) en formato editable (.drawio) y exportado (.png / .pdf) indicando cobertura del SRM.
