@@ -1,0 +1,584 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_p6_facturas" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.53.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.24.0">
+  <bpmn:collaboration id="Collaboration_p6">
+    <bpmn:participant id="Participant_Proveedor_P6" name="Proveedor" />
+    <bpmn:participant id="Participant_SRM_P6" name="La Organización, S.A. - Plataforma SRM - Recepción de Facturas" processRef="p6_facturas" />
+    <bpmn:participant id="Participant_SAT" name="SAT (INT-08)" />
+    <bpmn:participant id="Participant_ERP" name="ERP Financiero (INT-04)" />
+    <bpmn:messageFlow id="MessageFlow_CargaFEL" name="Factura FEL (XML y PDF)" sourceRef="Participant_Proveedor_P6" targetRef="StartEvent_CargaFEL" />
+    <bpmn:messageFlow id="MessageFlow_RechazoDuplicado" name="Notificación de rechazo" sourceRef="Task_RechazarDuplicada" targetRef="Participant_Proveedor_P6" />
+    <bpmn:messageFlow id="MessageFlow_ConsultaSAT" name="Consulta vigencia DTE" sourceRef="Task_VerificarSAT" targetRef="Participant_SAT" />
+    <bpmn:messageFlow id="MessageFlow_RespuestaSAT" name="Respuesta SAT" sourceRef="Participant_SAT" targetRef="Task_VerificarSAT" />
+    <bpmn:messageFlow id="MessageFlow_SolicitarAjuste" name="Solicitud nota de crédito / refacturación" sourceRef="Task_SolicitarAjuste" targetRef="Participant_Proveedor_P6" />
+    <bpmn:messageFlow id="MessageFlow_NotaCredito" name="Nota de crédito / Refacturación" sourceRef="Participant_Proveedor_P6" targetRef="Event_NotaCreditoRecibida" />
+    <bpmn:messageFlow id="MessageFlow_EnviarERP_P6" name="Factura aprobada para pago" sourceRef="Task_EnviarERP_P6" targetRef="Participant_ERP" />
+    <bpmn:messageFlow id="MessageFlow_ConfirmacionERP" name="Confirmación y estado de pago" sourceRef="Participant_ERP" targetRef="Event_ConfirmacionERP" />
+  </bpmn:collaboration>
+  <bpmn:process id="p6_facturas" name="Recepción de facturas" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_p6">
+      <bpmn:lane id="Lane_Sistema_P6" name="Sistema">
+        <bpmn:flowNodeRef>StartEvent_CargaFEL</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AntimalwareXML</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ValidarUnicidad</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_DuplicadaInvalida</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RechazarDuplicada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_RechazoDuplicada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_VerificarSAT</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>BoundaryEvent_ErrorSAT</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_MergeSAT</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ConciliacionTresVias</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_DentroTolerancia</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_MergeCierre</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EnviarERP_P6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_ConfirmacionERP</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Conciliada</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Comprador_P6" name="Comprador">
+        <bpmn:flowNodeRef>Task_RevisionManualSAT</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SubProcess_Diferencias</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_DiferenciaResuelta</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_RechazadaDiferencias</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Aprobador_P6" name="Aprobador">
+        <bpmn:flowNodeRef>Task_AutorizarExcepcion</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_CargaFEL" name="Carga de factura FEL (XML y PDF)">
+      <bpmn:outgoing>Flow_P6_01</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_CargaFEL" />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Task_AntimalwareXML" name="Ejecutar análisis antimalware y extraer metadatos XML">
+      <bpmn:incoming>Flow_P6_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_P6_02</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_ValidarUnicidad" name="Validar unicidad de autorización FEL (Detección de duplicados)">
+      <bpmn:incoming>Flow_P6_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_P6_03</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_DuplicadaInvalida" name="¿Factura duplicada o formato inválido?">
+      <bpmn:incoming>Flow_P6_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_DupSi</bpmn:outgoing>
+      <bpmn:outgoing>Flow_DupNo</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="Task_RechazarDuplicada" name="Rechazar factura y notificar al Proveedor">
+      <bpmn:incoming>Flow_DupSi</bpmn:incoming>
+      <bpmn:outgoing>Flow_P6_04</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="EndEvent_RechazoDuplicada" name="Factura rechazada">
+      <bpmn:incoming>Flow_P6_04</bpmn:incoming>
+      <bpmn:errorEventDefinition id="ErrorEventDefinition_RechazoDup" />
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_VerificarSAT" name="Verificar vigencia del DTE contra SAT (INT-08)">
+      <bpmn:incoming>Flow_DupNo</bpmn:incoming>
+      <bpmn:outgoing>Flow_P6_05</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:boundaryEvent id="BoundaryEvent_ErrorSAT" name="Error servicio SAT" attachedToRef="Task_VerificarSAT">
+      <bpmn:outgoing>Flow_ErrorSAT</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="ErrorEventDefinition_SAT" />
+    </bpmn:boundaryEvent>
+    <bpmn:userTask id="Task_RevisionManualSAT" name="Revisión manual / Reintento SAT">
+      <bpmn:incoming>Flow_ErrorSAT</bpmn:incoming>
+      <bpmn:outgoing>Flow_P6_06</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_MergeSAT">
+      <bpmn:incoming>Flow_P6_05</bpmn:incoming>
+      <bpmn:incoming>Flow_P6_06</bpmn:incoming>
+      <bpmn:outgoing>Flow_P6_07</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_ConciliacionTresVias" name="Ejecutar conciliación a tres vías (OC vs Entrega vs Factura)">
+      <bpmn:incoming>Flow_P6_07</bpmn:incoming>
+      <bpmn:outgoing>Flow_P6_08</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_DentroTolerancia" name="¿Conciliación dentro de tolerancia?">
+      <bpmn:incoming>Flow_P6_08</bpmn:incoming>
+      <bpmn:outgoing>Flow_TolSi</bpmn:outgoing>
+      <bpmn:outgoing>Flow_TolNo</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:subProcess id="SubProcess_Diferencias" name="Tratamiento de diferencias">
+      <bpmn:incoming>Flow_TolNo</bpmn:incoming>
+      <bpmn:outgoing>Flow_P6_09</bpmn:outgoing>
+      <bpmn:startEvent id="StartEvent_SubDif" name="Inicio diferencia">
+        <bpmn:outgoing>Flow_SD_01</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:serviceTask id="Task_BloquearFactura" name="Bloquear factura y alertar al Comprador">
+        <bpmn:incoming>Flow_SD_01</bpmn:incoming>
+        <bpmn:outgoing>Flow_SD_02</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:userTask id="Task_AnalizarDiferencia" name="Analizar diferencia (precio, cantidad o impuesto)">
+        <bpmn:incoming>Flow_SD_02</bpmn:incoming>
+        <bpmn:outgoing>Flow_SD_03</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:exclusiveGateway id="Gateway_TipoAjuste" name="¿Requiere ajuste del proveedor?">
+        <bpmn:incoming>Flow_SD_03</bpmn:incoming>
+        <bpmn:outgoing>Flow_AjusteSi</bpmn:outgoing>
+        <bpmn:outgoing>Flow_AjusteNo</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:sendTask id="Task_SolicitarAjuste" name="Solicitar nota de crédito o refacturación">
+        <bpmn:incoming>Flow_AjusteSi</bpmn:incoming>
+        <bpmn:outgoing>Flow_SD_04</bpmn:outgoing>
+      </bpmn:sendTask>
+      <bpmn:eventBasedGateway id="Gateway_EsperaProveedor" name="Esperar respuesta">
+        <bpmn:incoming>Flow_SD_04</bpmn:incoming>
+        <bpmn:outgoing>Flow_SD_Msg</bpmn:outgoing>
+        <bpmn:outgoing>Flow_SD_Timer</bpmn:outgoing>
+      </bpmn:eventBasedGateway>
+      <bpmn:intermediateCatchEvent id="Event_NotaCreditoRecibida" name="Nota de crédito recibida">
+        <bpmn:incoming>Flow_SD_Msg</bpmn:incoming>
+        <bpmn:outgoing>Flow_SD_05</bpmn:outgoing>
+        <bpmn:messageEventDefinition id="MessageEventDefinition_NC" />
+      </bpmn:intermediateCatchEvent>
+      <bpmn:intermediateCatchEvent id="Event_PlazoVencido" name="Plazo 5 días hábiles">
+        <bpmn:incoming>Flow_SD_Timer</bpmn:incoming>
+        <bpmn:outgoing>Flow_SD_06</bpmn:outgoing>
+        <bpmn:timerEventDefinition id="TimerEventDefinition_5d" />
+      </bpmn:intermediateCatchEvent>
+      <bpmn:endEvent id="EndEvent_AjusteRecibido" name="Ajuste recibido">
+        <bpmn:incoming>Flow_SD_05</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:endEvent id="EndEvent_PlazoVencido" name="Plazo vencido / Rechazo">
+        <bpmn:incoming>Flow_SD_06</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:endEvent id="EndEvent_ExcepcionAutorizada" name="Ir a autorización">
+        <bpmn:incoming>Flow_AjusteNo</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_SD_01" sourceRef="StartEvent_SubDif" targetRef="Task_BloquearFactura" />
+      <bpmn:sequenceFlow id="Flow_SD_02" sourceRef="Task_BloquearFactura" targetRef="Task_AnalizarDiferencia" />
+      <bpmn:sequenceFlow id="Flow_SD_03" sourceRef="Task_AnalizarDiferencia" targetRef="Gateway_TipoAjuste" />
+      <bpmn:sequenceFlow id="Flow_AjusteSi" name="Sí" sourceRef="Gateway_TipoAjuste" targetRef="Task_SolicitarAjuste" />
+      <bpmn:sequenceFlow id="Flow_AjusteNo" name="No (Variación menor)" sourceRef="Gateway_TipoAjuste" targetRef="EndEvent_ExcepcionAutorizada" />
+      <bpmn:sequenceFlow id="Flow_SD_04" sourceRef="Task_SolicitarAjuste" targetRef="Gateway_EsperaProveedor" />
+      <bpmn:sequenceFlow id="Flow_SD_Msg" sourceRef="Gateway_EsperaProveedor" targetRef="Event_NotaCreditoRecibida" />
+      <bpmn:sequenceFlow id="Flow_SD_Timer" sourceRef="Gateway_EsperaProveedor" targetRef="Event_PlazoVencido" />
+      <bpmn:sequenceFlow id="Flow_SD_05" sourceRef="Event_NotaCreditoRecibida" targetRef="EndEvent_AjusteRecibido" />
+      <bpmn:sequenceFlow id="Flow_SD_06" sourceRef="Event_PlazoVencido" targetRef="EndEvent_PlazoVencido" />
+    </bpmn:subProcess>
+    <bpmn:userTask id="Task_AutorizarExcepcion" name="Autorizar excepción de tolerancia">
+      <bpmn:incoming>Flow_P6_09</bpmn:incoming>
+      <bpmn:outgoing>Flow_P6_10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_DiferenciaResuelta" name="¿Diferencia resuelta / autorizada?">
+      <bpmn:incoming>Flow_P6_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_DifResSi</bpmn:outgoing>
+      <bpmn:outgoing>Flow_DifResNo</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="EndEvent_RechazadaDiferencias" name="Factura rechazada por diferencias">
+      <bpmn:incoming>Flow_DifResNo</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Gateway_MergeCierre">
+      <bpmn:incoming>Flow_TolSi</bpmn:incoming>
+      <bpmn:incoming>Flow_DifResSi</bpmn:incoming>
+      <bpmn:outgoing>Flow_P6_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_EnviarERP_P6" name="Enlazar Factura al expediente y enviar a ERP Financiero (INT-04)">
+      <bpmn:incoming>Flow_P6_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_P6_12</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateCatchEvent id="Event_ConfirmacionERP" name="Recibir confirmación y estado de pago desde ERP (INT-04)">
+      <bpmn:incoming>Flow_P6_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_P6_13</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_ConfirmERP" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="EndEvent_Conciliada" name="Factura conciliada y registrada para pago">
+      <bpmn:incoming>Flow_P6_13</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_P6_01" sourceRef="StartEvent_CargaFEL" targetRef="Task_AntimalwareXML" />
+    <bpmn:sequenceFlow id="Flow_P6_02" sourceRef="Task_AntimalwareXML" targetRef="Task_ValidarUnicidad" />
+    <bpmn:sequenceFlow id="Flow_P6_03" sourceRef="Task_ValidarUnicidad" targetRef="Gateway_DuplicadaInvalida" />
+    <bpmn:sequenceFlow id="Flow_DupSi" name="Sí" sourceRef="Gateway_DuplicadaInvalida" targetRef="Task_RechazarDuplicada" />
+    <bpmn:sequenceFlow id="Flow_DupNo" name="No" sourceRef="Gateway_DuplicadaInvalida" targetRef="Task_VerificarSAT" />
+    <bpmn:sequenceFlow id="Flow_P6_04" sourceRef="Task_RechazarDuplicada" targetRef="EndEvent_RechazoDuplicada" />
+    <bpmn:sequenceFlow id="Flow_P6_05" sourceRef="Task_VerificarSAT" targetRef="Gateway_MergeSAT" />
+    <bpmn:sequenceFlow id="Flow_ErrorSAT" sourceRef="BoundaryEvent_ErrorSAT" targetRef="Task_RevisionManualSAT" />
+    <bpmn:sequenceFlow id="Flow_P6_06" sourceRef="Task_RevisionManualSAT" targetRef="Gateway_MergeSAT" />
+    <bpmn:sequenceFlow id="Flow_P6_07" sourceRef="Gateway_MergeSAT" targetRef="Task_ConciliacionTresVias" />
+    <bpmn:sequenceFlow id="Flow_P6_08" sourceRef="Task_ConciliacionTresVias" targetRef="Gateway_DentroTolerancia" />
+    <bpmn:sequenceFlow id="Flow_TolSi" name="Sí (Conciliada)" sourceRef="Gateway_DentroTolerancia" targetRef="Gateway_MergeCierre" />
+    <bpmn:sequenceFlow id="Flow_TolNo" name="No (Con diferencias)" sourceRef="Gateway_DentroTolerancia" targetRef="SubProcess_Diferencias" />
+    <bpmn:sequenceFlow id="Flow_P6_09" sourceRef="SubProcess_Diferencias" targetRef="Task_AutorizarExcepcion" />
+    <bpmn:sequenceFlow id="Flow_P6_10" sourceRef="Task_AutorizarExcepcion" targetRef="Gateway_DiferenciaResuelta" />
+    <bpmn:sequenceFlow id="Flow_DifResSi" name="Sí" sourceRef="Gateway_DiferenciaResuelta" targetRef="Gateway_MergeCierre" />
+    <bpmn:sequenceFlow id="Flow_DifResNo" name="No" sourceRef="Gateway_DiferenciaResuelta" targetRef="EndEvent_RechazadaDiferencias" />
+    <bpmn:sequenceFlow id="Flow_P6_11" sourceRef="Gateway_MergeCierre" targetRef="Task_EnviarERP_P6" />
+    <bpmn:sequenceFlow id="Flow_P6_12" sourceRef="Task_EnviarERP_P6" targetRef="Event_ConfirmacionERP" />
+    <bpmn:sequenceFlow id="Flow_P6_13" sourceRef="Event_ConfirmacionERP" targetRef="EndEvent_Conciliada" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_p6">
+    <bpmndi:BPMNPlane id="BPMNPlane_p6" bpmnElement="Collaboration_p6">
+      <bpmndi:BPMNShape id="Participant_Proveedor_P6_di" bpmnElement="Participant_Proveedor_P6" isHorizontal="true">
+        <dc:Bounds x="160" y="60" width="2460" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_SRM_P6_di" bpmnElement="Participant_SRM_P6" isHorizontal="true">
+        <dc:Bounds x="160" y="170" width="2460" height="720" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistema_P6_di" bpmnElement="Lane_Sistema_P6" isHorizontal="true">
+        <dc:Bounds x="190" y="170" width="2430" height="250" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Comprador_P6_di" bpmnElement="Lane_Comprador_P6" isHorizontal="true">
+        <dc:Bounds x="190" y="420" width="2430" height="310" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Aprobador_P6_di" bpmnElement="Lane_Aprobador_P6" isHorizontal="true">
+        <dc:Bounds x="190" y="730" width="2430" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_CargaFEL_di" bpmnElement="StartEvent_CargaFEL">
+        <dc:Bounds x="242" y="272" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="218" y="315" width="85" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AntimalwareXML_di" bpmnElement="Task_AntimalwareXML">
+        <dc:Bounds x="320" y="250" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ValidarUnicidad_di" bpmnElement="Task_ValidarUnicidad">
+        <dc:Bounds x="490" y="250" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_DuplicadaInvalida_di" bpmnElement="Gateway_DuplicadaInvalida" isMarkerVisible="true">
+        <dc:Bounds x="665" y="265" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="647" y="322" width="86" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RechazarDuplicada_di" bpmnElement="Task_RechazarDuplicada">
+        <dc:Bounds x="625" y="180" width="130" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_RechazoDuplicada_di" bpmnElement="EndEvent_RechazoDuplicada">
+        <dc:Bounds x="792" y="192" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="765" y="235" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_VerificarSAT_di" bpmnElement="Task_VerificarSAT">
+        <dc:Bounds x="830" y="250" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RevisionManualSAT_di" bpmnElement="Task_RevisionManualSAT">
+        <dc:Bounds x="830" y="450" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_MergeSAT_di" bpmnElement="Gateway_MergeSAT" isMarkerVisible="true">
+        <dc:Bounds x="1005" y="265" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ConciliacionTresVias_di" bpmnElement="Task_ConciliacionTresVias">
+        <dc:Bounds x="1095" y="250" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_DentroTolerancia_di" bpmnElement="Gateway_DentroTolerancia" isMarkerVisible="true">
+        <dc:Bounds x="1275" y="265" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1265" y="228" width="70" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubProcess_Diferencias_di" bpmnElement="SubProcess_Diferencias" isExpanded="true">
+        <dc:Bounds x="1060" y="435" width="840" height="270" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_SubDif_di" bpmnElement="StartEvent_SubDif">
+        <dc:Bounds x="1085" y="542" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1066" y="585" width="75" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_BloquearFactura_di" bpmnElement="Task_BloquearFactura">
+        <dc:Bounds x="1150" y="520" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AnalizarDiferencia_di" bpmnElement="Task_AnalizarDiferencia">
+        <dc:Bounds x="1300" y="520" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_TipoAjuste_di" bpmnElement="Gateway_TipoAjuste" isMarkerVisible="true">
+        <dc:Bounds x="1450" y="535" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1434" y="498" width="82" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SolicitarAjuste_di" bpmnElement="Task_SolicitarAjuste">
+        <dc:Bounds x="1535" y="460" width="120" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_EsperaProveedor_di" bpmnElement="Gateway_EsperaProveedor">
+        <dc:Bounds x="1685" y="472" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1667" y="448" width="87" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_NotaCreditoRecibida_di" bpmnElement="Event_NotaCreditoRecibida">
+        <dc:Bounds x="1765" y="452" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1747" y="495" width="72" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_PlazoVencido_di" bpmnElement="Event_PlazoVencido">
+        <dc:Bounds x="1765" y="542" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1752" y="585" width="63" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_AjusteRecibido_di" bpmnElement="EndEvent_AjusteRecibido">
+        <dc:Bounds x="1835" y="452" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1817" y="495" width="72" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_PlazoVencido_di" bpmnElement="EndEvent_PlazoVencido">
+        <dc:Bounds x="1835" y="542" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1816" y="585" width="75" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_ExcepcionAutorizada_di" bpmnElement="EndEvent_ExcepcionAutorizada">
+        <dc:Bounds x="1577" y="632" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1557" y="675" width="76" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_SD_01_di" bpmnElement="Flow_SD_01">
+        <di:waypoint x="1121" y="560" />
+        <di:waypoint x="1150" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SD_02_di" bpmnElement="Flow_SD_02">
+        <di:waypoint x="1270" y="560" />
+        <di:waypoint x="1300" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SD_03_di" bpmnElement="Flow_SD_03">
+        <di:waypoint x="1420" y="560" />
+        <di:waypoint x="1450" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_AjusteSi_di" bpmnElement="Flow_AjusteSi">
+        <di:waypoint x="1475" y="535" />
+        <di:waypoint x="1475" y="497" />
+        <di:waypoint x="1535" y="497" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1484" y="513" width="12" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_AjusteNo_di" bpmnElement="Flow_AjusteNo">
+        <di:waypoint x="1475" y="585" />
+        <di:waypoint x="1475" y="650" />
+        <di:waypoint x="1577" y="650" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1484" y="615" width="66" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SD_04_di" bpmnElement="Flow_SD_04">
+        <di:waypoint x="1655" y="497" />
+        <di:waypoint x="1685" y="497" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SD_Msg_di" bpmnElement="Flow_SD_Msg">
+        <di:waypoint x="1710" y="472" />
+        <di:waypoint x="1710" y="470" />
+        <di:waypoint x="1765" y="470" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SD_Timer_di" bpmnElement="Flow_SD_Timer">
+        <di:waypoint x="1710" y="522" />
+        <di:waypoint x="1710" y="560" />
+        <di:waypoint x="1765" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SD_05_di" bpmnElement="Flow_SD_05">
+        <di:waypoint x="1801" y="470" />
+        <di:waypoint x="1835" y="470" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SD_06_di" bpmnElement="Flow_SD_06">
+        <di:waypoint x="1801" y="560" />
+        <di:waypoint x="1835" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Task_AutorizarExcepcion_di" bpmnElement="Task_AutorizarExcepcion">
+        <dc:Bounds x="1940" y="770" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_DiferenciaResuelta_di" bpmnElement="Gateway_DiferenciaResuelta" isMarkerVisible="true">
+        <dc:Bounds x="1980" y="545" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1912" y="550" width="58" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_RechazadaDiferencias_di" bpmnElement="EndEvent_RechazadaDiferencias">
+        <dc:Bounds x="2102" y="552" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2076" y="595" width="88" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_MergeCierre_di" bpmnElement="Gateway_MergeCierre" isMarkerVisible="true">
+        <dc:Bounds x="1980" y="265" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EnviarERP_P6_di" bpmnElement="Task_EnviarERP_P6">
+        <dc:Bounds x="2100" y="250" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_ConfirmacionERP_di" bpmnElement="Event_ConfirmacionERP">
+        <dc:Bounds x="2322" y="272" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2296" y="216" width="88" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Conciliada_di" bpmnElement="EndEvent_Conciliada">
+        <dc:Bounds x="2472" y="272" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2446" y="315" width="88" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BoundaryEvent_ErrorSAT_di" bpmnElement="BoundaryEvent_ErrorSAT">
+        <dc:Bounds x="877" y="312" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="915" y="343" width="87" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_SAT_di" bpmnElement="Participant_SAT" isHorizontal="true">
+        <dc:Bounds x="160" y="930" width="1180" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_ERP_di" bpmnElement="Participant_ERP" isHorizontal="true">
+        <dc:Bounds x="1420" y="930" width="1200" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_P6_01_di" bpmnElement="Flow_P6_01">
+        <di:waypoint x="278" y="290" />
+        <di:waypoint x="320" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P6_02_di" bpmnElement="Flow_P6_02">
+        <di:waypoint x="450" y="290" />
+        <di:waypoint x="490" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P6_03_di" bpmnElement="Flow_P6_03">
+        <di:waypoint x="620" y="290" />
+        <di:waypoint x="665" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DupSi_di" bpmnElement="Flow_DupSi">
+        <di:waypoint x="690" y="265" />
+        <di:waypoint x="690" y="240" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="698" y="248" width="12" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DupNo_di" bpmnElement="Flow_DupNo">
+        <di:waypoint x="715" y="290" />
+        <di:waypoint x="830" y="290" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="765" y="272" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P6_04_di" bpmnElement="Flow_P6_04">
+        <di:waypoint x="755" y="210" />
+        <di:waypoint x="792" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P6_05_di" bpmnElement="Flow_P6_05">
+        <di:waypoint x="960" y="290" />
+        <di:waypoint x="1005" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ErrorSAT_di" bpmnElement="Flow_ErrorSAT">
+        <di:waypoint x="895" y="348" />
+        <di:waypoint x="895" y="450" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P6_06_di" bpmnElement="Flow_P6_06">
+        <di:waypoint x="960" y="490" />
+        <di:waypoint x="1030" y="490" />
+        <di:waypoint x="1030" y="315" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P6_07_di" bpmnElement="Flow_P6_07">
+        <di:waypoint x="1055" y="290" />
+        <di:waypoint x="1095" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P6_08_di" bpmnElement="Flow_P6_08">
+        <di:waypoint x="1235" y="290" />
+        <di:waypoint x="1275" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TolSi_di" bpmnElement="Flow_TolSi">
+        <di:waypoint x="1325" y="290" />
+        <di:waypoint x="1980" y="290" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1618" y="272" width="70" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TolNo_di" bpmnElement="Flow_TolNo">
+        <di:waypoint x="1300" y="315" />
+        <di:waypoint x="1300" y="435" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1307" y="355" width="84" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P6_09_di" bpmnElement="Flow_P6_09">
+        <di:waypoint x="1500" y="705" />
+        <di:waypoint x="1500" y="810" />
+        <di:waypoint x="1940" y="810" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P6_10_di" bpmnElement="Flow_P6_10">
+        <di:waypoint x="2005" y="770" />
+        <di:waypoint x="2005" y="595" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DifResSi_di" bpmnElement="Flow_DifResSi">
+        <di:waypoint x="2005" y="545" />
+        <di:waypoint x="2005" y="315" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2014" y="425" width="12" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DifResNo_di" bpmnElement="Flow_DifResNo">
+        <di:waypoint x="2030" y="570" />
+        <di:waypoint x="2102" y="570" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2059" y="552" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P6_11_di" bpmnElement="Flow_P6_11">
+        <di:waypoint x="2030" y="290" />
+        <di:waypoint x="2100" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P6_12_di" bpmnElement="Flow_P6_12">
+        <di:waypoint x="2240" y="290" />
+        <di:waypoint x="2322" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P6_13_di" bpmnElement="Flow_P6_13">
+        <di:waypoint x="2358" y="290" />
+        <di:waypoint x="2472" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_CargaFEL_di" bpmnElement="MessageFlow_CargaFEL">
+        <di:waypoint x="260" y="130" />
+        <di:waypoint x="260" y="272" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="267" y="140" width="85" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_RechazoDuplicado_di" bpmnElement="MessageFlow_RechazoDuplicado">
+        <di:waypoint x="690" y="180" />
+        <di:waypoint x="690" y="130" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="698" y="140" width="73" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_ConsultaSAT_di" bpmnElement="MessageFlow_ConsultaSAT">
+        <di:waypoint x="860" y="330" />
+        <di:waypoint x="860" y="410" />
+        <di:waypoint x="790" y="410" />
+        <di:waypoint x="790" y="930" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="705" y="902" width="84" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_RespuestaSAT_di" bpmnElement="MessageFlow_RespuestaSAT">
+        <di:waypoint x="820" y="930" />
+        <di:waypoint x="820" y="420" />
+        <di:waypoint x="930" y="420" />
+        <di:waypoint x="930" y="330" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="831" y="905" width="76" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_SolicitarAjuste_di" bpmnElement="MessageFlow_SolicitarAjuste">
+        <di:waypoint x="1595" y="460" />
+        <di:waypoint x="1595" y="130" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1605" y="140" width="86" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_NotaCredito_di" bpmnElement="MessageFlow_NotaCredito">
+        <di:waypoint x="1783" y="130" />
+        <di:waypoint x="1783" y="452" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1792" y="140" width="81" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_EnviarERP_P6_di" bpmnElement="MessageFlow_EnviarERP_P6">
+        <di:waypoint x="2170" y="330" />
+        <di:waypoint x="2170" y="930" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2180" y="900" width="86" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_ConfirmacionERP_di" bpmnElement="MessageFlow_ConfirmacionERP">
+        <di:waypoint x="2340" y="930" />
+        <di:waypoint x="2340" y="308" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2350" y="900" width="78" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
