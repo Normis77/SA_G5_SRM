@@ -1,0 +1,52 @@
+<mxfile host="Electron">
+  <diagram name="Page-1" id="4zhPODJEfPjPyZQTjhWG">
+    <mxGraphModel dx="2769" dy="981" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" background="light-dark(#FFFFFF,#FFFFFF)" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="Mt5ybs3Vek7zDQs7xGVS-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;fillColor=#DCE8F6;strokeWidth=2;strokeColor=#FFFFFF;fontColor=#1F2D5A;" value="Infraestructura de la empresa:&amp;nbsp;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;Gobierno, finanzas, legal, control interno.&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&amp;nbsp;RF-07 P4, P6 cobertura parcial" vertex="1">
+          <mxGeometry height="50" width="795" x="10" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="Mt5ybs3Vek7zDQs7xGVS-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;fillColor=#DCE8F6;strokeWidth=2;strokeColor=#FFFFFF;fontColor=#1F2D5A;" value="Gestion de talento&amp;nbsp;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;/span&gt;Perfiles, capacitacion por rol y segregacion de funciones&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;RF-01.8 cobertura habilitador" vertex="1">
+          <mxGeometry height="50" width="795" x="10" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="Mt5ybs3Vek7zDQs7xGVS-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;fillColor=#DCE8F6;strokeWidth=2;strokeColor=#FFFFFF;fontColor=#1F2D5A;" value="Tecnologia y Desarrollo: &lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;/span&gt;Plataforma, integraciones INT-01 A IN-09&amp;nbsp; y datos.&amp;nbsp; &amp;nbsp; &amp;nbsp;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;RF-01-08 cobertura habilitador" vertex="1">
+          <mxGeometry height="50" width="795" x="11" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="Mt5ybs3Vek7zDQs7xGVS-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;fillColor=#DCE8F6;strokeWidth=2;strokeColor=#FFFFFF;fontColor=#1F2D5A;" value="Abastecimiento y relacion con proveedores:&amp;nbsp;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;Sourcing, negociacion, contratacion, desempeno del proveedor&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;RF-02 A RF-08 P1-P4" vertex="1">
+          <mxGeometry height="50" width="795" x="10" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="Mt5ybs3Vek7zDQs7xGVS-7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#DCE8F6;strokeWidth=2;strokeColor=#FFFFFF;fontColor=#1F2D5A;" value="logistica Interna&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Recibir del proveedor contra orden de compra, con control documental&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;RF-02&amp;nbsp; RF-06&amp;nbsp; RF-07&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;BPMN: P1, P5&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;DIRECTA&lt;/div&gt;" vertex="1">
+          <mxGeometry height="270" width="140" x="10" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="Mt5ybs3Vek7zDQs7xGVS-8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#DCE8F6;strokeWidth=2;strokeColor=#FFFFFF;fontColor=#1F2D5A;" value="Operaciones y bodega:&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&amp;nbsp;Ubicar, almacenar y contorlar existencias en 8 niveles&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;RF-6&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;BPMN: P5&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;DIRECTA&lt;/div&gt;" vertex="1">
+          <mxGeometry height="270" width="140" x="170" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="Mt5ybs3Vek7zDQs7xGVS-9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#DCE8F6;strokeWidth=2;strokeColor=#FFFFFF;fontColor=#1F2D5A;" value="Logistica externa&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Despachar y entregar al cliente con evidencia documental&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;RF-07&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;BPMN: SIN PROCESO&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;PARCIAL&lt;/div&gt;" vertex="1">
+          <mxGeometry height="270" width="140" x="335" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="Mt5ybs3Vek7zDQs7xGVS-10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#DCE8F6;strokeWidth=2;strokeColor=#FFFFFF;fontColor=#1F2D5A;" value="Marketing y ventas&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;catalogo, surtido y disponibilidad para vender&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;RF-03 RF-08&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;BPMN: SIN PROCESO&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;PARCIAL&lt;/div&gt;" vertex="1">
+          <mxGeometry height="270" width="140" x="500" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="Mt5ybs3Vek7zDQs7xGVS-17" parent="1" style="triangle;whiteSpace=wrap;html=1;shapeInside=1;fillColor=#1B2A63;strokeWidth=2;strokeColor=#FFFFFF;fontColor=#FFFFFF;" value="MARGEN" vertex="1">
+          <mxGeometry height="510" width="190" x="810" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="Mt5ybs3Vek7zDQs7xGVS-18" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=#FFFFFF;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=34;strokeWidth=2;fontColor=#1B2A63;" value="LA CADENA DE VALOR" vertex="1">
+          <mxGeometry height="30" width="440" x="250" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="Mt5ybs3Vek7zDQs7xGVS-19" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#DCE8F6;strokeWidth=2;strokeColor=#FFFFFF;fontColor=#1F2D5A;" value="Servicio al Cliente&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Consultas, garantias y devoluciones con trazabilidad&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;RF-07&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;BPMN: SIN PROCESO&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;PARCIAL&lt;/div&gt;" vertex="1">
+          <mxGeometry height="270" width="140" x="665" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="Mt5ybs3Vek7zDQs7xGVS-20" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;rotation=-90;fillColor=#DCE8F6;strokeWidth=2;strokeColor=#FFFFFF;fontColor=#1F2D5A;" value="ACTIVIDADES DE SOPORTE" vertex="1">
+          <mxGeometry height="30" width="230" x="-130" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="Mt5ybs3Vek7zDQs7xGVS-21" parent="1" style="whiteSpace=wrap;html=1;fillColor=#DCE8F6;strokeWidth=2;strokeColor=#FFFFFF;fontColor=#1F2D5A;" value="ACTIVIDADES PRIMARIAS" vertex="1">
+          <mxGeometry height="30" width="990" x="10" y="730" as="geometry" />
+        </mxCell>
+        <mxCell id="Mt5ybs3Vek7zDQs7xGVS-23" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=#FFFFFF;fillColor=#DCE8F6;align=left;verticalAlign=middle;rounded=0;strokeWidth=2;fontColor=#1F2D5A;" value="EL MARGEN SE GENERA EN EL ABASTECIMIENTO(AHORRA FRENTE AL PRECIO DE REFERENCIA RF-08.12. EN LA ENTRADA Y BODEGAS (MENOS QUIEBRES, REPROCESOS Y MERMA) Y EN INFRAESTRUCTURA (MENOS EXCEPCIONES DE FACTURA)" vertex="1">
+          <mxGeometry height="30" width="1000" y="770" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
