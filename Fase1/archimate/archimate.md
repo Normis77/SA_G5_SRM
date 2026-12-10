@@ -1,1 +1,0 @@
-Modelos ArchiMate (.archimate y .exchange.xml) e imagenes exportadas de las vistas requeridas (motivacion, migracion, negocio, aplicacion, datos, tecnologia y capas integradas).
