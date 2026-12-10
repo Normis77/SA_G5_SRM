@@ -12,7 +12,7 @@
 | Administrador | Configura roles, permisos RBAC, catalogos, plantillas, reglas de aprobacion y parametros generales. |
 | Auditoria | Consulta bitacoras y expedientes en modo de solo lectura. |
 | Analista de datos | Crea reportes y tableros y extrae informacion hacia el almacen de datos de la organizacion. |
-| Sistema | Ejecuta procesos automaticos como validacion antimalware, apertura y cierre por reloj NTP, deteccion de duplicados FEL, alertas de vencimiento y notificaciones[cite: 2, 26]. |
+| Sistema | Ejecuta procesos automaticos como validacion antimalware, apertura y cierre por reloj NTP, deteccion de duplicados FEL, alertas de vencimiento y notificaciones. |
 
 ## 2. Modulos de la plataforma
 
@@ -25,7 +25,7 @@
 | RF-05 | Subastas | Subastas (inversa inglesa, inglesa, holandesa, sobre cerrado, japonesa, rondas, multiatributo) con actualizacion en tiempo real y anti-sniping. |
 | RF-06 | Operaciones y bodegas | Jerarquia de 8 niveles, clases de tamano, recepcion contra orden, kardex y alertas de reorden. |
 | RF-07 | Documentos | Expediente de compra encadenado, conciliacion a tres vias, factura FEL (XML/PDF) y bitacora inalterable. |
-| RF-08 | Reporteria | Constructor de reportes, capa semantica, seguridad por fila/columna y salida hacia BI o almacen de datos[cite: 2, 26]. |
+| RF-08 | Reporteria | Constructor de reportes, capa semantica, seguridad por fila/columna y salida hacia BI o almacen de datos. |
 
 ## 3. Entidades de datos principales
 
@@ -44,7 +44,7 @@
 | Entrega a bodega | `Numero de entrega` | Cantidades recibidas contra orden de compra, estado del bien y diferencias. |
 | Ubicacion | `Codigo de ruta de 8 niveles` | Edificio, Nivel, Oficina, Bodega, Anaquel, Nivel de anaquel, Seccion y Ubicacion. |
 | Existencias | `Codigo de producto + Codigo de ubicacion` | Saldo en bodega y movimientos del kardex. |
-| Expediente de compra | `ID de expediente` | Agrupa y enlaza producto, cotizacion, orden de compra, contrato, factura y entrega a bodega[cite: 2, 26]. |
+| Expediente de compra | `ID de expediente` | Agrupa y enlaza producto, cotizacion, orden de compra, contrato, factura y entrega a bodega. |
 
 ## 4. Procesos del ciclo de abastecimiento (BPMN)
 
@@ -53,7 +53,7 @@
 - Adjudicacion de eventos
 - Emision de ordenes de compra
 - Recepcion de productos en bodega
-- Recepcion de facturas[cite: 26]
+- Recepcion de facturas
 
 ## 5. Integraciones oficiales
 
@@ -65,4 +65,4 @@
 - **INT-06:** Almacen de datos y BI (Salida - carga incremental y conexion de herramientas de BI).
 - **INT-07:** SIEM de la organizacion (Salida - bitacoras de seguridad y auditoria).
 - **INT-08:** SAT (Salida - validacion de NIT y verificacion de DTE/FEL).
-- **INT-09:** Proveedor de firma electronica (Ambos sentidos - firma de ordenes de compra y contratos)[cite: 2].
+- **INT-09:** Proveedor de firma electronica (Ambos sentidos - firma de ordenes de compra y contratos).
