@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_p1_inscripcion" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.53.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.24.0">
+  <bpmn:collaboration id="Collaboration_p1">
+    <bpmn:participant id="Participant_SRM_P1" name="La Organización, S.A. - Plataforma SRM - Inscripción de Proveedores" processRef="p1_inscripcion" />
+  </bpmn:collaboration>
+  <bpmn:process id="p1_inscripcion" name="Inscripción de proveedores" isExecutable="true" camunda:historyTimeToLive="180">
+    <bpmn:laneSet id="LaneSet_p1">
+      <bpmn:lane id="Lane_Proveedor" name="Proveedor">
+        <bpmn:flowNodeRef>StartEvent_Inicio</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RegistrarDatos</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SubsanarObs</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>BoundaryEvent_VencimientoSub</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistema" name="Sistema">
+        <bpmn:flowNodeRef>Task_Antimalware</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ArchivoSeguro</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_MergeRechazo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Rechazado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_MarcarVencidoRechazado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Aprobado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ActivarProveedor</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_NotificarObs</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Aprobador" name="Aprobador de proveedores">
+        <bpmn:flowNodeRef>Gateway_ResultadoRevision</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RevisionMultinivel</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_Inicio" name="Invitación o autorregistro iniciado">
+      <bpmn:outgoing>Flow_P1_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_RegistrarDatos" name="Completar perfil y cargar documentos (RF-02.2)">
+      <bpmn:incoming>Flow_P1_01</bpmn:incoming>
+      <bpmn:incoming>Flow_P1_ReintentarCarga</bpmn:incoming>
+      <bpmn:outgoing>Flow_P1_02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_Antimalware" name="Ejecutar análisis antimalware y validar formato (RF-02.5)" camunda:expression="${true}">
+      <bpmn:incoming>Flow_P1_02</bpmn:incoming>
+      <bpmn:incoming>Flow_P1_ReenviarSubsanado</bpmn:incoming>
+      <bpmn:outgoing>Flow_P1_03</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_ArchivoSeguro" name="¿Archivos seguros y válidos?">
+      <bpmn:incoming>Flow_P1_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_P1_ArchivoValido</bpmn:outgoing>
+      <bpmn:outgoing>Flow_P1_ReintentarCarga</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Gateway_ResultadoRevision" name="¿Resultado de revisión?">
+      <bpmn:incoming>Flow_P1_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_P1_Aprobado</bpmn:outgoing>
+      <bpmn:outgoing>Flow_P1_Observado</bpmn:outgoing>
+      <bpmn:outgoing>Flow_P1_Rechazado</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_SubsanarObs" name="Subsanar documentos observados (RF-02.7)">
+      <bpmn:incoming>Flow_P1_05</bpmn:incoming>
+      <bpmn:outgoing>Flow_P1_ReenviarSubsanado</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:boundaryEvent id="BoundaryEvent_VencimientoSub" name="Plazo de subsanación vencido (RF-02.9)" attachedToRef="Task_SubsanarObs">
+      <bpmn:outgoing>Flow_P1_Vencido</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition_VencimientoSub">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P15D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:exclusiveGateway id="Gateway_MergeRechazo">
+      <bpmn:incoming>Flow_P1_Rechazado</bpmn:incoming>
+      <bpmn:incoming>Flow_P1_Vencido</bpmn:incoming>
+      <bpmn:outgoing>Flow_P1_07</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_P1_01" sourceRef="StartEvent_Inicio" targetRef="Task_RegistrarDatos" />
+    <bpmn:sequenceFlow id="Flow_P1_02" sourceRef="Task_RegistrarDatos" targetRef="Task_Antimalware" />
+    <bpmn:sequenceFlow id="Flow_P1_03" sourceRef="Task_Antimalware" targetRef="Gateway_ArchivoSeguro" />
+    <bpmn:sequenceFlow id="Flow_P1_ArchivoValido" name="Sí" sourceRef="Gateway_ArchivoSeguro" targetRef="Task_RevisionMultinivel">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${archivoValido == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_P1_ReintentarCarga" name="No (archivo rechazado)" sourceRef="Gateway_ArchivoSeguro" targetRef="Task_RegistrarDatos">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${archivoValido == false}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_P1_04" sourceRef="Task_RevisionMultinivel" targetRef="Gateway_ResultadoRevision" />
+    <bpmn:sequenceFlow id="Flow_P1_Aprobado" name="Aprobado" sourceRef="Gateway_ResultadoRevision" targetRef="Task_ActivarProveedor">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${resultado == 'APROBADO'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_P1_Observado" name="Observado" sourceRef="Gateway_ResultadoRevision" targetRef="Task_NotificarObs">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${resultado == 'OBSERVADO'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_P1_Rechazado" name="Rechazado" sourceRef="Gateway_ResultadoRevision" targetRef="Gateway_MergeRechazo">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${resultado == 'RECHAZADO'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_P1_05" sourceRef="Task_NotificarObs" targetRef="Task_SubsanarObs" />
+    <bpmn:sequenceFlow id="Flow_P1_ReenviarSubsanado" sourceRef="Task_SubsanarObs" targetRef="Task_Antimalware" />
+    <bpmn:sequenceFlow id="Flow_P1_Vencido" sourceRef="BoundaryEvent_VencimientoSub" targetRef="Gateway_MergeRechazo" />
+    <bpmn:sequenceFlow id="Flow_P1_06" sourceRef="Task_ActivarProveedor" targetRef="EndEvent_Aprobado" />
+    <bpmn:sequenceFlow id="Flow_P1_07" sourceRef="Gateway_MergeRechazo" targetRef="Task_MarcarVencidoRechazado" />
+    <bpmn:sequenceFlow id="Flow_P1_08" sourceRef="Task_MarcarVencidoRechazado" targetRef="EndEvent_Rechazado" />
+    <bpmn:userTask id="Task_RevisionMultinivel" name="Revisión y aprobación multinivel del expediente (RF-02.6)">
+      <bpmn:incoming>Flow_P1_ArchivoValido</bpmn:incoming>
+      <bpmn:outgoing>Flow_P1_04</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="EndEvent_Rechazado" name="Inscripción rechazada o vencida">
+      <bpmn:incoming>Flow_P1_08</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_MarcarVencidoRechazado" name="Registrar rechazo o vencimiento en bitácora" camunda:expression="${true}">
+      <bpmn:incoming>Flow_P1_07</bpmn:incoming>
+      <bpmn:outgoing>Flow_P1_08</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_Aprobado" name="Proveedor aprobado y activo">
+      <bpmn:incoming>Flow_P1_06</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_ActivarProveedor" name="Asignar ID interno de proveedor y activar (RF-02.8)" camunda:expression="${true}">
+      <bpmn:incoming>Flow_P1_Aprobado</bpmn:incoming>
+      <bpmn:outgoing>Flow_P1_06</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_NotificarObs" name="Cambiar estado a Observado y notificar (INT-03)" camunda:expression="${true}">
+      <bpmn:incoming>Flow_P1_Observado</bpmn:incoming>
+      <bpmn:outgoing>Flow_P1_05</bpmn:outgoing>
+    </bpmn:serviceTask>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_p1">
+    <bpmndi:BPMNPlane id="BPMNPlane_p1" bpmnElement="Collaboration_p1">
+      <bpmndi:BPMNShape id="Participant_SRM_P1_di" bpmnElement="Participant_SRM_P1" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1420" height="580" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Aprobador_di" bpmnElement="Lane_Aprobador" isHorizontal="true">
+        <dc:Bounds x="190" y="465" width="1390" height="195" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistema_di" bpmnElement="Lane_Sistema" isHorizontal="true">
+        <dc:Bounds x="190" y="270" width="1390" height="195" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Proveedor_di" bpmnElement="Lane_Proveedor" isHorizontal="true">
+        <dc:Bounds x="190" y="80" width="1390" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_Inicio_di" bpmnElement="StartEvent_Inicio">
+        <dc:Bounds x="242" y="152" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="218" y="195" width="84" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RegistrarDatos_di" bpmnElement="Task_RegistrarDatos">
+        <dc:Bounds x="330" y="130" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Antimalware_di" bpmnElement="Task_Antimalware">
+        <dc:Bounds x="490" y="330" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ArchivoSeguro_di" bpmnElement="Gateway_ArchivoSeguro" isMarkerVisible="true">
+        <dc:Bounds x="665" y="345" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="720" y="356" width="85" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ResultadoRevision_di" bpmnElement="Gateway_ResultadoRevision" isMarkerVisible="true">
+        <dc:Bounds x="815" y="535" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="804" y="592" width="72" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SubsanarObs_di" bpmnElement="Task_SubsanarObs">
+        <dc:Bounds x="990" y="130" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_MergeRechazo_di" bpmnElement="Gateway_MergeRechazo" isMarkerVisible="true">
+        <dc:Bounds x="1135" y="395" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RevisionMultinivel_di" bpmnElement="Task_RevisionMultinivel">
+        <dc:Bounds x="590" y="550" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Rechazado_di" bpmnElement="EndEvent_Rechazado">
+        <dc:Bounds x="1502" y="402" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1475" y="445" width="90" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_MarcarVencidoRechazado_di" bpmnElement="Task_MarcarVencidoRechazado">
+        <dc:Bounds x="1310" y="385" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Aprobado_di" bpmnElement="EndEvent_Aprobado">
+        <dc:Bounds x="1492" y="309" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1466" y="352" width="88" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ActivarProveedor_di" bpmnElement="Task_ActivarProveedor">
+        <dc:Bounds x="1160" y="289" width="140" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NotificarObs_di" bpmnElement="Task_NotificarObs">
+        <dc:Bounds x="885" y="330" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BoundaryEvent_VencimientoSub_di" bpmnElement="BoundaryEvent_VencimientoSub">
+        <dc:Bounds x="1082" y="192" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1120" y="218" width="86" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_P1_01_di" bpmnElement="Flow_P1_01">
+        <di:waypoint x="278" y="170" />
+        <di:waypoint x="330" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P1_02_di" bpmnElement="Flow_P1_02">
+        <di:waypoint x="395" y="210" />
+        <di:waypoint x="395" y="370" />
+        <di:waypoint x="490" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P1_03_di" bpmnElement="Flow_P1_03">
+        <di:waypoint x="620" y="370" />
+        <di:waypoint x="665" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P1_ArchivoValido_di" bpmnElement="Flow_P1_ArchivoValido">
+        <di:waypoint x="690" y="395" />
+        <di:waypoint x="690" y="458" />
+        <di:waypoint x="660" y="458" />
+        <di:waypoint x="660" y="550" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="590" y="469" width="75" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P1_ReintentarCarga_di" bpmnElement="Flow_P1_ReintentarCarga">
+        <di:waypoint x="690" y="345" />
+        <di:waypoint x="690" y="170" />
+        <di:waypoint x="460" y="170" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="530" y="142" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P1_04_di" bpmnElement="Flow_P1_04">
+        <di:waypoint x="730" y="590" />
+        <di:waypoint x="773" y="590" />
+        <di:waypoint x="773" y="560" />
+        <di:waypoint x="815" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P1_Aprobado_di" bpmnElement="Flow_P1_Aprobado">
+        <di:waypoint x="865" y="560" />
+        <di:waypoint x="1230" y="560" />
+        <di:waypoint x="1230" y="364" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1020" y="542" width="48" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P1_Observado_di" bpmnElement="Flow_P1_Observado">
+        <di:waypoint x="840" y="535" />
+        <di:waypoint x="840" y="370" />
+        <di:waypoint x="885" y="370" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="778" y="485" width="54" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P1_Rechazado_di" bpmnElement="Flow_P1_Rechazado">
+        <di:waypoint x="865" y="560" />
+        <di:waypoint x="1160" y="560" />
+        <di:waypoint x="1160" y="445" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="985" y="505" width="56" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P1_05_di" bpmnElement="Flow_P1_05">
+        <di:waypoint x="950" y="330" />
+        <di:waypoint x="950" y="170" />
+        <di:waypoint x="990" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P1_ReenviarSubsanado_di" bpmnElement="Flow_P1_ReenviarSubsanado">
+        <di:waypoint x="1055" y="130" />
+        <di:waypoint x="1055" y="100" />
+        <di:waypoint x="555" y="100" />
+        <di:waypoint x="555" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P1_Vencido_di" bpmnElement="Flow_P1_Vencido">
+        <di:waypoint x="1100" y="228" />
+        <di:waypoint x="1100" y="420" />
+        <di:waypoint x="1135" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P1_06_di" bpmnElement="Flow_P1_06">
+        <di:waypoint x="1300" y="326" />
+        <di:waypoint x="1396" y="326" />
+        <di:waypoint x="1396" y="327" />
+        <di:waypoint x="1492" y="327" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P1_07_di" bpmnElement="Flow_P1_07">
+        <di:waypoint x="1185" y="420" />
+        <di:waypoint x="1310" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P1_08_di" bpmnElement="Flow_P1_08">
+        <di:waypoint x="1450" y="420" />
+        <di:waypoint x="1502" y="420" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
