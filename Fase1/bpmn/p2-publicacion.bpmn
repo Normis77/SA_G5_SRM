@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_p2_publicacion" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.53.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.24.0">
+  <bpmn:collaboration id="Collaboration_p2">
+    <bpmn:participant id="Participant_SRM_P2" name="La Organización, S.A. - Plataforma SRM - Publicación de Eventos" processRef="p2_publicacion" />
+  </bpmn:collaboration>
+  <bpmn:process id="p2_publicacion" name="Publicación de eventos" isExecutable="true" camunda:historyTimeToLive="180">
+    <bpmn:laneSet id="LaneSet_p2">
+      <bpmn:lane id="Lane_Comprador_P2" name="Comprador">
+        <bpmn:flowNodeRef>StartEvent_CrearEvento</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ConfigurarEvento</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AjustarEvento</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Aprobador_P2" name="Aprobador">
+        <bpmn:flowNodeRef>Task_AprobarEvento</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_EventoAprobado</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistema_P2" name="Sistema">
+        <bpmn:flowNodeRef>Task_ValidarInvitados</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EvaluarDMN_P2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_RequiereAprobacion_P2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_MergePublicar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>TimerEvent_AperturaNTP</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PublicarYNotificar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Publicado</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_CrearEvento" name="Necesidad de evento (RFI / RFQ / RFP)">
+      <bpmn:outgoing>Flow_P2_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_ConfigurarEvento" name="Seleccionar plantilla, categorías e invitados aprobados (RF-04.1, RF-04.2)">
+      <bpmn:incoming>Flow_P2_01</bpmn:incoming>
+      <bpmn:incoming>Flow_P2_Reenviar</bpmn:incoming>
+      <bpmn:outgoing>Flow_P2_02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_ValidarInvitados" name="Validar proveedores aprobados y categorías (RF-03, RF-04.2)" camunda:expression="${true}">
+      <bpmn:incoming>Flow_P2_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_P2_03</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:businessRuleTask id="Task_EvaluarDMN_P2" name="Evaluar nivel de aprobación por monto" camunda:resultVariable="nivelAprobacion" camunda:decisionRef="aprobacion_monto" camunda:decisionRefBinding="latest" camunda:mapDecisionResult="singleEntry">
+      <bpmn:incoming>Flow_P2_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_P2_04</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:exclusiveGateway id="Gateway_RequiereAprobacion_P2" name="¿Requiere aprobación?">
+      <bpmn:incoming>Flow_P2_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_P2_Automatica</bpmn:outgoing>
+      <bpmn:outgoing>Flow_P2_RequiereAprob</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_AprobarEvento" name="Aprobar publicación según monto (RF-04.14)">
+      <bpmn:incoming>Flow_P2_RequiereAprob</bpmn:incoming>
+      <bpmn:outgoing>Flow_P2_05</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_EventoAprobado" name="¿Aprobado?">
+      <bpmn:incoming>Flow_P2_05</bpmn:incoming>
+      <bpmn:outgoing>Flow_P2_AprobadoSi</bpmn:outgoing>
+      <bpmn:outgoing>Flow_P2_AprobadoNo</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_AjustarEvento" name="Ajustar evento rechazado">
+      <bpmn:incoming>Flow_P2_AprobadoNo</bpmn:incoming>
+      <bpmn:outgoing>Flow_P2_Reenviar</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_MergePublicar">
+      <bpmn:incoming>Flow_P2_Automatica</bpmn:incoming>
+      <bpmn:incoming>Flow_P2_AprobadoSi</bpmn:incoming>
+      <bpmn:outgoing>Flow_P2_06</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:intermediateCatchEvent id="TimerEvent_AperturaNTP" name="Esperar apertura automática NTP UTC-6 (RF-04.3)">
+      <bpmn:incoming>Flow_P2_06</bpmn:incoming>
+      <bpmn:outgoing>Flow_P2_07</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition_AperturaNTP">
+        <bpmn:timeDate xsi:type="bpmn:tFormalExpression">${fechaAperturaNTP}</bpmn:timeDate>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:serviceTask id="Task_PublicarYNotificar" name="Publicar evento y notificar a invitados (INT-03)" camunda:expression="${true}">
+      <bpmn:incoming>Flow_P2_07</bpmn:incoming>
+      <bpmn:outgoing>Flow_P2_08</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_Publicado" name="Evento publicado y abierto">
+      <bpmn:incoming>Flow_P2_08</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_P2_01" sourceRef="StartEvent_CrearEvento" targetRef="Task_ConfigurarEvento" />
+    <bpmn:sequenceFlow id="Flow_P2_02" sourceRef="Task_ConfigurarEvento" targetRef="Task_ValidarInvitados" />
+    <bpmn:sequenceFlow id="Flow_P2_03" sourceRef="Task_ValidarInvitados" targetRef="Task_EvaluarDMN_P2" />
+    <bpmn:sequenceFlow id="Flow_P2_04" sourceRef="Task_EvaluarDMN_P2" targetRef="Gateway_RequiereAprobacion_P2" />
+    <bpmn:sequenceFlow id="Flow_P2_Automatica" name="AUTOMATICA" sourceRef="Gateway_RequiereAprobacion_P2" targetRef="Gateway_MergePublicar">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${nivelAprobacion == 'AUTOMATICA'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_P2_RequiereAprob" name="GERENCIA / COMITE" sourceRef="Gateway_RequiereAprobacion_P2" targetRef="Task_AprobarEvento">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${nivelAprobacion != 'AUTOMATICA'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_P2_05" sourceRef="Task_AprobarEvento" targetRef="Gateway_EventoAprobado" />
+    <bpmn:sequenceFlow id="Flow_P2_AprobadoSi" name="Sí" sourceRef="Gateway_EventoAprobado" targetRef="Gateway_MergePublicar">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${aprobado == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_P2_AprobadoNo" name="No" sourceRef="Gateway_EventoAprobado" targetRef="Task_AjustarEvento">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${aprobado == false}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_P2_Reenviar" sourceRef="Task_AjustarEvento" targetRef="Task_ConfigurarEvento" />
+    <bpmn:sequenceFlow id="Flow_P2_06" sourceRef="Gateway_MergePublicar" targetRef="TimerEvent_AperturaNTP" />
+    <bpmn:sequenceFlow id="Flow_P2_07" sourceRef="TimerEvent_AperturaNTP" targetRef="Task_PublicarYNotificar" />
+    <bpmn:sequenceFlow id="Flow_P2_08" sourceRef="Task_PublicarYNotificar" targetRef="EndEvent_Publicado" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_p2">
+    <bpmndi:BPMNPlane id="BPMNPlane_p2" bpmnElement="Collaboration_p2">
+      <bpmndi:BPMNShape id="Participant_SRM_P2_di" bpmnElement="Participant_SRM_P2" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1420" height="560" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Comprador_P2_di" bpmnElement="Lane_Comprador_P2" isHorizontal="true">
+        <dc:Bounds x="190" y="80" width="1390" height="185" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Aprobador_P2_di" bpmnElement="Lane_Aprobador_P2" isHorizontal="true">
+        <dc:Bounds x="190" y="265" width="1390" height="175" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistema_P2_di" bpmnElement="Lane_Sistema_P2" isHorizontal="true">
+        <dc:Bounds x="190" y="440" width="1390" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_CrearEvento_di" bpmnElement="StartEvent_CrearEvento">
+        <dc:Bounds x="242" y="152" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="217" y="195" width="86" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ConfigurarEvento_di" bpmnElement="Task_ConfigurarEvento">
+        <dc:Bounds x="330" y="130" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ValidarInvitados_di" bpmnElement="Task_ValidarInvitados">
+        <dc:Bounds x="490" y="500" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EvaluarDMN_P2_di" bpmnElement="Task_EvaluarDMN_P2">
+        <dc:Bounds x="660" y="500" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_RequiereAprobacion_P2_di" bpmnElement="Gateway_RequiereAprobacion_P2" isMarkerVisible="true">
+        <dc:Bounds x="835" y="515" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="829" y="572" width="62" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AprobarEvento_di" bpmnElement="Task_AprobarEvento">
+        <dc:Bounds x="795" y="315" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_EventoAprobado_di" bpmnElement="Gateway_EventoAprobado" isMarkerVisible="true">
+        <dc:Bounds x="965" y="330" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="960" y="387" width="60" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AjustarEvento_di" bpmnElement="Task_AjustarEvento">
+        <dc:Bounds x="925" y="130" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_MergePublicar_di" bpmnElement="Gateway_MergePublicar" isMarkerVisible="true">
+        <dc:Bounds x="1045" y="515" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TimerEvent_AperturaNTP_di" bpmnElement="TimerEvent_AperturaNTP">
+        <dc:Bounds x="1142" y="522" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1117" y="565" width="86" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PublicarYNotificar_di" bpmnElement="Task_PublicarYNotificar">
+        <dc:Bounds x="1230" y="500" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Publicado_di" bpmnElement="EndEvent_Publicado">
+        <dc:Bounds x="1432" y="522" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1408" y="565" width="85" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_P2_01_di" bpmnElement="Flow_P2_01">
+        <di:waypoint x="278" y="170" />
+        <di:waypoint x="330" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P2_02_di" bpmnElement="Flow_P2_02">
+        <di:waypoint x="400" y="210" />
+        <di:waypoint x="400" y="540" />
+        <di:waypoint x="490" y="540" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P2_03_di" bpmnElement="Flow_P2_03">
+        <di:waypoint x="620" y="540" />
+        <di:waypoint x="660" y="540" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P2_04_di" bpmnElement="Flow_P2_04">
+        <di:waypoint x="790" y="540" />
+        <di:waypoint x="835" y="540" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P2_Automatica_di" bpmnElement="Flow_P2_Automatica">
+        <di:waypoint x="885" y="540" />
+        <di:waypoint x="1045" y="540" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="928" y="522" width="74" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P2_RequiereAprob_di" bpmnElement="Flow_P2_RequiereAprob">
+        <di:waypoint x="860" y="515" />
+        <di:waypoint x="860" y="395" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="868" y="455" width="66" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P2_05_di" bpmnElement="Flow_P2_05">
+        <di:waypoint x="925" y="355" />
+        <di:waypoint x="965" y="355" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P2_AprobadoSi_di" bpmnElement="Flow_P2_AprobadoSi">
+        <di:waypoint x="1015" y="355" />
+        <di:waypoint x="1070" y="355" />
+        <di:waypoint x="1070" y="515" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1037" y="337" width="12" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P2_AprobadoNo_di" bpmnElement="Flow_P2_AprobadoNo">
+        <di:waypoint x="990" y="330" />
+        <di:waypoint x="990" y="210" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="998" y="275" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P2_Reenviar_di" bpmnElement="Flow_P2_Reenviar">
+        <di:waypoint x="925" y="170" />
+        <di:waypoint x="470" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P2_06_di" bpmnElement="Flow_P2_06">
+        <di:waypoint x="1095" y="540" />
+        <di:waypoint x="1142" y="540" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P2_07_di" bpmnElement="Flow_P2_07">
+        <di:waypoint x="1178" y="540" />
+        <di:waypoint x="1230" y="540" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P2_08_di" bpmnElement="Flow_P2_08">
+        <di:waypoint x="1370" y="540" />
+        <di:waypoint x="1432" y="540" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
