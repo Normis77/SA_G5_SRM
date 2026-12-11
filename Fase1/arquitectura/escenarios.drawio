@@ -1,0 +1,103 @@
+<mxfile host="Electron" agent="Antigravity">
+  <diagram id="vista-escenarios-srm" name="Vista +1 Escenarios">
+    <mxGraphModel dx="1294" dy="1047" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title_escenarios" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=16;fontStyle=1;" value="Vista +1: Escenarios Clave (Casos de Uso) - Plataforma SRM" vertex="1">
+          <mxGeometry height="30" width="660" x="250" y="15" as="geometry" />
+        </mxCell>
+        <mxCell id="sys_boundary" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;strokeWidth=2;fontSize=13;fontStyle=1;spacingTop=8;" value="Plataforma SRM - La Organización, S.A." vertex="1">
+          <mxGeometry height="580" width="520" x="300" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_aprobador" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=11;fontStyle=1;" value="Aprobador de&#xa;proveedores" vertex="1">
+          <mxGeometry height="65" width="35" x="100" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_proveedor" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=11;fontStyle=1;" value="Proveedor" vertex="1">
+          <mxGeometry height="65" width="35" x="100" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_comprador" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=11;fontStyle=1;" value="Comprador" vertex="1">
+          <mxGeometry height="65" width="35" x="100" y="365" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_bodega" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=11;fontStyle=1;" value="Encargado de&#xa;bodega" vertex="1">
+          <mxGeometry height="65" width="35" x="100" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_sistema" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=11;fontStyle=1;" value="Sistema&#xa;(NTP UTC-6 / Antimalware / DMN)" vertex="1">
+          <mxGeometry height="65" width="35" x="960" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_sat" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=11;fontStyle=1;" value="SAT&#xa;(Validación FEL - INT-08)" vertex="1">
+          <mxGeometry height="65" width="35" x="960" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_erp" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=11;fontStyle=1;" value="ERP Financiero&#xa;(INT-04)" vertex="1">
+          <mxGeometry height="65" width="35" x="960" y="505" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_aprobar_prov" parent="1" style="ellipse;whiteSpace=wrap;html=1;strokeWidth=1.5;fontSize=11;fontStyle=1;" value="CU-01: Aprobar proveedor&#xa;(RF-02.1 a RF-02.10)" vertex="1">
+          <mxGeometry height="70" width="260" x="430" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_cotizar" parent="1" style="ellipse;whiteSpace=wrap;html=1;strokeWidth=1.5;fontSize=11;fontStyle=1;" value="CU-02: Cotizar y versionar antes del cierre&#xa;(RF-04.3, RF-04.5 a RF-04.7)" vertex="1">
+          <mxGeometry height="70" width="280" x="420" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_adjudicar" parent="1" style="ellipse;whiteSpace=wrap;html=1;strokeWidth=1.5;fontSize=11;fontStyle=1;" value="CU-03: Adjudicar evento&#xa;(RF-04.8 a RF-04.13)" vertex="1">
+          <mxGeometry height="70" width="260" x="430" y="315" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_recibir_bodega" parent="1" style="ellipse;whiteSpace=wrap;html=1;strokeWidth=1.5;fontSize=11;fontStyle=1;" value="CU-04: Recibir en bodega&#xa;(RF-06.3 a RF-06.6)" vertex="1">
+          <mxGeometry height="70" width="260" x="430" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_conciliar_factura" parent="1" style="ellipse;whiteSpace=wrap;html=1;strokeWidth=1.5;fontSize=11;fontStyle=1;" value="CU-05: Conciliar factura (3 vías)&#xa;(RF-07.3 a RF-07.5, INT-04, INT-08)" vertex="1">
+          <mxGeometry height="75" width="280" x="420" y="525" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_aprobador_cu1" edge="1" parent="1" source="actor_aprobador" style="endArrow=none;html=1;" target="uc_aprobar_prov">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_prov_cu1" edge="1" parent="1" source="actor_proveedor" style="endArrow=none;html=1;" target="uc_aprobar_prov">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_sis_cu1" edge="1" parent="1" source="uc_aprobar_prov" style="endArrow=none;html=1;dashed=1;" target="actor_sistema">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_prov_cu2" edge="1" parent="1" source="actor_proveedor" style="endArrow=none;html=1;" target="uc_cotizar">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_sis_cu2" edge="1" parent="1" source="uc_cotizar" style="endArrow=none;html=1;dashed=1;" target="actor_sistema">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_comp_cu3" edge="1" parent="1" source="actor_comprador" style="endArrow=none;html=1;" target="uc_adjudicar">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_prov_cu3" edge="1" parent="1" source="actor_proveedor" style="endArrow=none;html=1;dashed=1;" target="uc_adjudicar">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_sis_cu3" edge="1" parent="1" source="uc_adjudicar" style="endArrow=none;html=1;dashed=1;" target="actor_sistema">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_bod_cu4" edge="1" parent="1" source="actor_bodega" style="endArrow=none;html=1;" target="uc_recibir_bodega">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_comp_cu4" edge="1" parent="1" source="actor_comprador" style="endArrow=none;html=1;" target="uc_recibir_bodega">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_prov_cu4" edge="1" parent="1" source="actor_proveedor" style="endArrow=none;html=1;dashed=1;" target="uc_recibir_bodega">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_erp_cu4" edge="1" parent="1" source="uc_recibir_bodega" style="endArrow=none;html=1;dashed=1;" target="actor_erp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_prov_cu5" edge="1" parent="1" source="actor_proveedor" style="endArrow=none;html=1;" target="uc_conciliar_factura">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_comp_cu5" edge="1" parent="1" source="actor_comprador" style="endArrow=none;html=1;" target="uc_conciliar_factura">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_sis_cu5" edge="1" parent="1" source="uc_conciliar_factura" style="endArrow=none;html=1;dashed=1;" target="actor_sistema">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_sat_cu5" edge="1" parent="1" source="uc_conciliar_factura" style="endArrow=none;html=1;dashed=1;" target="actor_sat">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_erp_cu5" edge="1" parent="1" source="uc_conciliar_factura" style="endArrow=none;html=1;dashed=1;" target="actor_erp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
