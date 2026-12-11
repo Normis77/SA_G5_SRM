@@ -1,0 +1,451 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_p5_recepcion_bodega" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.53.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.24.0">
+  <bpmn:collaboration id="Collaboration_p5">
+    <bpmn:participant id="Participant_Proveedor" name="Proveedor" />
+    <bpmn:participant id="Participant_SRM_P5" name="La Organización, S.A. - Plataforma SRM - Recepción en Bodega" processRef="p5_recepcion_bodega" />
+    <bpmn:messageFlow id="MessageFlow_LlegadaMercaderia" name="Mercadería + Orden de compra" sourceRef="Participant_Proveedor" targetRef="StartEvent_LlegadaMercaderia" />
+    <bpmn:messageFlow id="MessageFlow_NotificarDiscrepancia" name="Notificación de discrepancia" sourceRef="Task_NotificarDiscrepancia" targetRef="Participant_Proveedor" />
+    <bpmn:messageFlow id="MessageFlow_ConstanciaRecepcion" name="Constancia de Entrega a bodega" sourceRef="EndEvent_RecepcionFinalizada" targetRef="Participant_Proveedor" />
+  </bpmn:collaboration>
+  <bpmn:process id="p5_recepcion_bodega" name="Recepción de productos en bodega" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_p5">
+      <bpmn:lane id="Lane_Bodega" name="Encargado de bodega">
+        <bpmn:flowNodeRef>StartEvent_LlegadaMercaderia</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_VerificarBienes</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Diferencias</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ConfirmarUbicacion</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Comprador_P5" name="Comprador">
+        <bpmn:flowNodeRef>SubProcess_Excepciones</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_AceptadaSalvedad</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_RecepcionRechazada</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistema_P5" name="Sistema">
+        <bpmn:flowNodeRef>Gateway_MergeAlmacenamiento</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SugerirUbicacion</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_AndSplit_P5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ActualizarKardex</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_GenerarEntrega</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EnviarERP_P5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_AndJoin_P5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_RecepcionCompleta</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_MarcarParcial</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_EsperarSiguiente</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_EntregaParcial</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_MarcarCompleta</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_RecepcionFinalizada</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_LlegadaMercaderia" name="Llegada de mercadería con Orden de compra">
+      <bpmn:outgoing>Flow_P5_01</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_Llegada" />
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_VerificarBienes" name="Verificar físicamente bienes contra Orden de compra">
+      <bpmn:incoming>Flow_P5_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_P5_02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_Diferencias" name="¿Existen diferencias o daños?">
+      <bpmn:incoming>Flow_P5_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_DifSi</bpmn:outgoing>
+      <bpmn:outgoing>Flow_DifNo</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:subProcess id="SubProcess_Excepciones" name="Manejo de excepciones y diferencias">
+      <bpmn:incoming>Flow_DifSi</bpmn:incoming>
+      <bpmn:outgoing>Flow_P5_03</bpmn:outgoing>
+      <bpmn:startEvent id="StartEvent_SubExcepcion" name="Inicio excepción">
+        <bpmn:outgoing>Flow_Sub_01</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:serviceTask id="Task_RegistrarDiferencia" name="Registrar diferencia y estado del bien">
+        <bpmn:incoming>Flow_Sub_01</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub_02</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:sendTask id="Task_NotificarDiscrepancia" name="Notificar discrepancia a Comprador y Proveedor">
+        <bpmn:incoming>Flow_Sub_02</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub_03</bpmn:outgoing>
+      </bpmn:sendTask>
+      <bpmn:userTask id="Task_DecidirAceptacion" name="Decidir aceptación con salvedad o rechazo">
+        <bpmn:incoming>Flow_Sub_03</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub_04</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:endEvent id="EndEvent_SubExcepcion" name="Decisión emitida">
+        <bpmn:incoming>Flow_Sub_04</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_Sub_01" sourceRef="StartEvent_SubExcepcion" targetRef="Task_RegistrarDiferencia" />
+      <bpmn:sequenceFlow id="Flow_Sub_02" sourceRef="Task_RegistrarDiferencia" targetRef="Task_NotificarDiscrepancia" />
+      <bpmn:sequenceFlow id="Flow_Sub_03" sourceRef="Task_NotificarDiscrepancia" targetRef="Task_DecidirAceptacion" />
+      <bpmn:sequenceFlow id="Flow_Sub_04" sourceRef="Task_DecidirAceptacion" targetRef="EndEvent_SubExcepcion" />
+    </bpmn:subProcess>
+    <bpmn:exclusiveGateway id="Gateway_AceptadaSalvedad" name="¿Aceptada con salvedad?">
+      <bpmn:incoming>Flow_P5_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_SalvedadSi</bpmn:outgoing>
+      <bpmn:outgoing>Flow_SalvedadNo</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="EndEvent_RecepcionRechazada" name="Recepción rechazada">
+      <bpmn:incoming>Flow_SalvedadNo</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Gateway_MergeAlmacenamiento">
+      <bpmn:incoming>Flow_DifNo</bpmn:incoming>
+      <bpmn:incoming>Flow_SalvedadSi</bpmn:incoming>
+      <bpmn:outgoing>Flow_P5_04</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:businessRuleTask id="Task_SugerirUbicacion" name="Sugerir ubicación compatible por clase de tamaño y capacidad">
+      <bpmn:incoming>Flow_P5_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_P5_05</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:userTask id="Task_ConfirmarUbicacion" name="Confirmar ubicación física asignada">
+      <bpmn:incoming>Flow_P5_05</bpmn:incoming>
+      <bpmn:outgoing>Flow_P5_06</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:parallelGateway id="Gateway_AndSplit_P5" name="Registro concurrente">
+      <bpmn:incoming>Flow_P5_06</bpmn:incoming>
+      <bpmn:outgoing>Flow_P5_Kardex</bpmn:outgoing>
+      <bpmn:outgoing>Flow_P5_Doc</bpmn:outgoing>
+      <bpmn:outgoing>Flow_P5_ERP</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:serviceTask id="Task_ActualizarKardex" name="Actualizar Existencias y Kardex por ubicación">
+      <bpmn:incoming>Flow_P5_Kardex</bpmn:incoming>
+      <bpmn:outgoing>Flow_Join_Kardex</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_GenerarEntrega" name="Generar documento de Entrega a bodega y enlazar al expediente">
+      <bpmn:incoming>Flow_P5_Doc</bpmn:incoming>
+      <bpmn:outgoing>Flow_Join_Doc</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_EnviarERP_P5" name="Enviar recepción al ERP Financiero (INT-04)">
+      <bpmn:incoming>Flow_P5_ERP</bpmn:incoming>
+      <bpmn:outgoing>Flow_Join_ERP</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:parallelGateway id="Gateway_AndJoin_P5">
+      <bpmn:incoming>Flow_Join_Kardex</bpmn:incoming>
+      <bpmn:incoming>Flow_Join_Doc</bpmn:incoming>
+      <bpmn:incoming>Flow_Join_ERP</bpmn:incoming>
+      <bpmn:outgoing>Flow_P5_07</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:exclusiveGateway id="Gateway_RecepcionCompleta" name="¿Orden de compra recibida al 100%?">
+      <bpmn:incoming>Flow_P5_07</bpmn:incoming>
+      <bpmn:outgoing>Flow_CompletaNo</bpmn:outgoing>
+      <bpmn:outgoing>Flow_CompletaSi</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_MarcarParcial" name="Marcar Orden de compra como Parcialmente Recibida">
+      <bpmn:incoming>Flow_CompletaNo</bpmn:incoming>
+      <bpmn:outgoing>Flow_P5_08</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateCatchEvent id="Event_EsperarSiguiente" name="Esperar siguiente entrega">
+      <bpmn:incoming>Flow_P5_08</bpmn:incoming>
+      <bpmn:outgoing>Flow_P5_09</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_Siguiente" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="EndEvent_EntregaParcial" name="Entrega parcial registrada">
+      <bpmn:incoming>Flow_P5_09</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_MarcarCompleta" name="Marcar Orden de compra como Recibida Completa">
+      <bpmn:incoming>Flow_CompletaSi</bpmn:incoming>
+      <bpmn:outgoing>Flow_P5_10</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_RecepcionFinalizada" name="Recepción finalizada">
+      <bpmn:incoming>Flow_P5_10</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_Fin" />
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_P5_01" sourceRef="StartEvent_LlegadaMercaderia" targetRef="Task_VerificarBienes" />
+    <bpmn:sequenceFlow id="Flow_P5_02" sourceRef="Task_VerificarBienes" targetRef="Gateway_Diferencias" />
+    <bpmn:sequenceFlow id="Flow_DifSi" name="Sí" sourceRef="Gateway_Diferencias" targetRef="SubProcess_Excepciones" />
+    <bpmn:sequenceFlow id="Flow_DifNo" name="No" sourceRef="Gateway_Diferencias" targetRef="Gateway_MergeAlmacenamiento" />
+    <bpmn:sequenceFlow id="Flow_P5_03" sourceRef="SubProcess_Excepciones" targetRef="Gateway_AceptadaSalvedad" />
+    <bpmn:sequenceFlow id="Flow_SalvedadSi" name="Sí (Con salvedad)" sourceRef="Gateway_AceptadaSalvedad" targetRef="Gateway_MergeAlmacenamiento" />
+    <bpmn:sequenceFlow id="Flow_SalvedadNo" name="No (Rechazo total)" sourceRef="Gateway_AceptadaSalvedad" targetRef="EndEvent_RecepcionRechazada" />
+    <bpmn:sequenceFlow id="Flow_P5_04" sourceRef="Gateway_MergeAlmacenamiento" targetRef="Task_SugerirUbicacion" />
+    <bpmn:sequenceFlow id="Flow_P5_05" sourceRef="Task_SugerirUbicacion" targetRef="Task_ConfirmarUbicacion" />
+    <bpmn:sequenceFlow id="Flow_P5_06" sourceRef="Task_ConfirmarUbicacion" targetRef="Gateway_AndSplit_P5" />
+    <bpmn:sequenceFlow id="Flow_P5_Kardex" sourceRef="Gateway_AndSplit_P5" targetRef="Task_ActualizarKardex" />
+    <bpmn:sequenceFlow id="Flow_P5_Doc" sourceRef="Gateway_AndSplit_P5" targetRef="Task_GenerarEntrega" />
+    <bpmn:sequenceFlow id="Flow_P5_ERP" sourceRef="Gateway_AndSplit_P5" targetRef="Task_EnviarERP_P5" />
+    <bpmn:sequenceFlow id="Flow_Join_Kardex" sourceRef="Task_ActualizarKardex" targetRef="Gateway_AndJoin_P5" />
+    <bpmn:sequenceFlow id="Flow_Join_Doc" sourceRef="Task_GenerarEntrega" targetRef="Gateway_AndJoin_P5" />
+    <bpmn:sequenceFlow id="Flow_Join_ERP" sourceRef="Task_EnviarERP_P5" targetRef="Gateway_AndJoin_P5" />
+    <bpmn:sequenceFlow id="Flow_P5_07" sourceRef="Gateway_AndJoin_P5" targetRef="Gateway_RecepcionCompleta" />
+    <bpmn:sequenceFlow id="Flow_CompletaNo" name="No (Entrega parcial)" sourceRef="Gateway_RecepcionCompleta" targetRef="Task_MarcarParcial" />
+    <bpmn:sequenceFlow id="Flow_CompletaSi" name="Sí (100%)" sourceRef="Gateway_RecepcionCompleta" targetRef="Task_MarcarCompleta" />
+    <bpmn:sequenceFlow id="Flow_P5_08" sourceRef="Task_MarcarParcial" targetRef="Event_EsperarSiguiente" />
+    <bpmn:sequenceFlow id="Flow_P5_09" sourceRef="Event_EsperarSiguiente" targetRef="EndEvent_EntregaParcial" />
+    <bpmn:sequenceFlow id="Flow_P5_10" sourceRef="Task_MarcarCompleta" targetRef="EndEvent_RecepcionFinalizada" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_p5">
+    <bpmndi:BPMNPlane id="BPMNPlane_p5" bpmnElement="Collaboration_p5">
+      <bpmndi:BPMNShape id="Participant_Proveedor_P5_di" bpmnElement="Participant_Proveedor" isHorizontal="true">
+        <dc:Bounds x="160" y="60" width="2120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_SRM_P5_di" bpmnElement="Participant_SRM_P5" isHorizontal="true">
+        <dc:Bounds x="160" y="180" width="2120" height="760" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Bodega_di" bpmnElement="Lane_Bodega" isHorizontal="true">
+        <dc:Bounds x="190" y="180" width="2090" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Comprador_P5_di" bpmnElement="Lane_Comprador_P5" isHorizontal="true">
+        <dc:Bounds x="190" y="380" width="2090" height="230" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistema_P5_di" bpmnElement="Lane_Sistema_P5" isHorizontal="true">
+        <dc:Bounds x="190" y="610" width="2090" height="330" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_LlegadaMercaderia_di" bpmnElement="StartEvent_LlegadaMercaderia">
+        <dc:Bounds x="242" y="262" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="219" y="305" width="83" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_VerificarBienes_di" bpmnElement="Task_VerificarBienes">
+        <dc:Bounds x="330" y="240" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Diferencias_di" bpmnElement="Gateway_Diferencias" isMarkerVisible="true">
+        <dc:Bounds x="515" y="255" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="509" y="218" width="63" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubProcess_Excepciones_di" bpmnElement="SubProcess_Excepciones" isExpanded="true">
+        <dc:Bounds x="460" y="405" width="590" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_SubExcepcion_di" bpmnElement="StartEvent_SubExcepcion">
+        <dc:Bounds x="485" y="482" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="464" y="525" width="79" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RegistrarDiferencia_di" bpmnElement="Task_RegistrarDiferencia">
+        <dc:Bounds x="550" y="460" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NotificarDiscrepancia_di" bpmnElement="Task_NotificarDiscrepancia">
+        <dc:Bounds x="705" y="460" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DecidirAceptacion_di" bpmnElement="Task_DecidirAceptacion">
+        <dc:Bounds x="865" y="460" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_SubExcepcion_di" bpmnElement="EndEvent_SubExcepcion">
+        <dc:Bounds x="1002" y="482" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="980" y="525" width="81" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Sub_01_di" bpmnElement="Flow_Sub_01">
+        <di:waypoint x="521" y="500" />
+        <di:waypoint x="550" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sub_02_di" bpmnElement="Flow_Sub_02">
+        <di:waypoint x="670" y="500" />
+        <di:waypoint x="705" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sub_03_di" bpmnElement="Flow_Sub_03">
+        <di:waypoint x="835" y="500" />
+        <di:waypoint x="865" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sub_04_di" bpmnElement="Flow_Sub_04">
+        <di:waypoint x="985" y="500" />
+        <di:waypoint x="1002" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Gateway_AceptadaSalvedad_di" bpmnElement="Gateway_AceptadaSalvedad" isMarkerVisible="true">
+        <dc:Bounds x="1095" y="470" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1084" y="433" width="73" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_RecepcionRechazada_di" bpmnElement="EndEvent_RecepcionRechazada">
+        <dc:Bounds x="1222" y="477" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1214" y="520" width="53" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_MergeAlmacenamiento_di" bpmnElement="Gateway_MergeAlmacenamiento" isMarkerVisible="true">
+        <dc:Bounds x="1095" y="745" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SugerirUbicacion_di" bpmnElement="Task_SugerirUbicacion">
+        <dc:Bounds x="1195" y="730" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ConfirmarUbicacion_di" bpmnElement="Task_ConfirmarUbicacion">
+        <dc:Bounds x="1195" y="240" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_AndSplit_P5_di" bpmnElement="Gateway_AndSplit_P5">
+        <dc:Bounds x="1405" y="745" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1340" y="795" width="59" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ActualizarKardex_di" bpmnElement="Task_ActualizarKardex">
+        <dc:Bounds x="1505" y="630" width="140" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_GenerarEntrega_di" bpmnElement="Task_GenerarEntrega">
+        <dc:Bounds x="1505" y="732" width="140" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EnviarERP_P5_di" bpmnElement="Task_EnviarERP_P5">
+        <dc:Bounds x="1505" y="835" width="140" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_AndJoin_P5_di" bpmnElement="Gateway_AndJoin_P5">
+        <dc:Bounds x="1695" y="745" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_RecepcionCompleta_di" bpmnElement="Gateway_RecepcionCompleta" isMarkerVisible="true">
+        <dc:Bounds x="1795" y="745" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1775" y="802" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_MarcarParcial_di" bpmnElement="Task_MarcarParcial">
+        <dc:Bounds x="1905" y="640" width="130" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_EsperarSiguiente_di" bpmnElement="Event_EsperarSiguiente">
+        <dc:Bounds x="2082" y="660" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2056" y="703" width="88" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_EntregaParcial_di" bpmnElement="EndEvent_EntregaParcial">
+        <dc:Bounds x="2172" y="660" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2153" y="703" width="74" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_MarcarCompleta_di" bpmnElement="Task_MarcarCompleta">
+        <dc:Bounds x="1905" y="810" width="130" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_RecepcionFinalizada_di" bpmnElement="EndEvent_RecepcionFinalizada">
+        <dc:Bounds x="2172" y="830" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2164" y="873" width="53" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_P5_01_di" bpmnElement="Flow_P5_01">
+        <di:waypoint x="278" y="280" />
+        <di:waypoint x="330" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P5_02_di" bpmnElement="Flow_P5_02">
+        <di:waypoint x="460" y="280" />
+        <di:waypoint x="515" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DifSi_di" bpmnElement="Flow_DifSi">
+        <di:waypoint x="540" y="305" />
+        <di:waypoint x="540" y="405" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="549" y="345" width="12" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DifNo_di" bpmnElement="Flow_DifNo">
+        <di:waypoint x="565" y="280" />
+        <di:waypoint x="1120" y="280" />
+        <di:waypoint x="1120" y="745" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="835" y="262" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P5_03_di" bpmnElement="Flow_P5_03">
+        <di:waypoint x="1050" y="495" />
+        <di:waypoint x="1095" y="495" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SalvedadSi_di" bpmnElement="Flow_SalvedadSi">
+        <di:waypoint x="1120" y="520" />
+        <di:waypoint x="1120" y="745" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1126" y="555" width="88" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SalvedadNo_di" bpmnElement="Flow_SalvedadNo">
+        <di:waypoint x="1145" y="495" />
+        <di:waypoint x="1222" y="495" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1147" y="463" width="66" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P5_04_di" bpmnElement="Flow_P5_04">
+        <di:waypoint x="1145" y="770" />
+        <di:waypoint x="1195" y="770" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P5_05_di" bpmnElement="Flow_P5_05">
+        <di:waypoint x="1265" y="730" />
+        <di:waypoint x="1265" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P5_06_di" bpmnElement="Flow_P5_06">
+        <di:waypoint x="1335" y="280" />
+        <di:waypoint x="1430" y="280" />
+        <di:waypoint x="1430" y="745" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P5_Kardex_di" bpmnElement="Flow_P5_Kardex">
+        <di:waypoint x="1430" y="745" />
+        <di:waypoint x="1430" y="667" />
+        <di:waypoint x="1505" y="667" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P5_Doc_di" bpmnElement="Flow_P5_Doc">
+        <di:waypoint x="1455" y="770" />
+        <di:waypoint x="1505" y="770" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P5_ERP_di" bpmnElement="Flow_P5_ERP">
+        <di:waypoint x="1430" y="795" />
+        <di:waypoint x="1430" y="872" />
+        <di:waypoint x="1505" y="872" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Join_Kardex_di" bpmnElement="Flow_Join_Kardex">
+        <di:waypoint x="1645" y="667" />
+        <di:waypoint x="1720" y="667" />
+        <di:waypoint x="1720" y="745" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Join_Doc_di" bpmnElement="Flow_Join_Doc">
+        <di:waypoint x="1645" y="770" />
+        <di:waypoint x="1695" y="770" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Join_ERP_di" bpmnElement="Flow_Join_ERP">
+        <di:waypoint x="1645" y="872" />
+        <di:waypoint x="1720" y="872" />
+        <di:waypoint x="1720" y="795" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P5_07_di" bpmnElement="Flow_P5_07">
+        <di:waypoint x="1745" y="770" />
+        <di:waypoint x="1795" y="770" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CompletaNo_di" bpmnElement="Flow_CompletaNo">
+        <di:waypoint x="1820" y="745" />
+        <di:waypoint x="1820" y="677" />
+        <di:waypoint x="1905" y="677" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1812" y="646" width="60" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CompletaSi_di" bpmnElement="Flow_CompletaSi">
+        <di:waypoint x="1820" y="795" />
+        <di:waypoint x="1820" y="847" />
+        <di:waypoint x="1905" y="847" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1826" y="828" width="49" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P5_08_di" bpmnElement="Flow_P5_08">
+        <di:waypoint x="2035" y="678" />
+        <di:waypoint x="2082" y="678" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P5_09_di" bpmnElement="Flow_P5_09">
+        <di:waypoint x="2118" y="678" />
+        <di:waypoint x="2172" y="678" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P5_10_di" bpmnElement="Flow_P5_10">
+        <di:waypoint x="2035" y="848" />
+        <di:waypoint x="2172" y="848" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_LlegadaMercaderia_di" bpmnElement="MessageFlow_LlegadaMercaderia">
+        <di:waypoint x="260" y="140" />
+        <di:waypoint x="260" y="262" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="266" y="150" width="88" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_NotificarDiscrepancia_di" bpmnElement="MessageFlow_NotificarDiscrepancia">
+        <di:waypoint x="770" y="460" />
+        <di:waypoint x="770" y="140" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="776" y="150" width="73" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_ConstanciaRecepcion_di" bpmnElement="MessageFlow_ConstanciaRecepcion">
+        <di:waypoint x="2190" y="830" />
+        <di:waypoint x="2190" y="750" />
+        <di:waypoint x="2240" y="750" />
+        <di:waypoint x="2240" y="140" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2150" y="150" width="82" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

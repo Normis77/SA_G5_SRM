@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:camunda="http://camunda.org/schema/1.0/dmn" id="Definitions_aprobacion_monto" name="Aprobación por Monto" namespace="http://camunda.org/schema/1.0/dmn" exporter="Camunda Modeler" exporterVersion="5.53.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.24.0">
+  <decision id="aprobacion_monto" name="Evaluar nivel de aprobación por monto" camunda:historyTimeToLive="180">
+    <decisionTable id="DecisionTable_aprobacion_monto" hitPolicy="UNIQUE">
+      <input id="Input_montoTotal" label="Monto Total (GTQ)">
+        <inputExpression id="InputExpression_montoTotal" typeRef="double">
+          <text>montoTotal</text>
+        </inputExpression>
+      </input>
+      <output id="Output_nivelAprobacion" label="Nivel de Aprobación" name="nivelAprobacion" typeRef="string" />
+      <rule id="DecisionRule_automatica">
+        <description>Compras menores a Q25,000.00 se aprueban automáticamente</description>
+        <inputEntry id="UnaryTests_automatica">
+          <text>&lt; 25000</text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_automatica">
+          <text>"AUTOMATICA"</text>
+        </outputEntry>
+      </rule>
+      <rule id="DecisionRule_gerencia">
+        <description>Compras entre Q25,000.00 y Q100,000.00 requieren aprobación de Gerencia</description>
+        <inputEntry id="UnaryTests_gerencia">
+          <text>[25000..100000]</text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_gerencia">
+          <text>"GERENCIA"</text>
+        </outputEntry>
+      </rule>
+      <rule id="DecisionRule_comite">
+        <description>Compras mayores a Q100,000.00 requieren aprobación de Comité</description>
+        <inputEntry id="UnaryTests_comite">
+          <text>&gt; 100000</text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_comite">
+          <text>"COMITE"</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DMNDiagram_aprobacion_monto">
+      <dmndi:DMNShape id="DMNShape_aprobacion_monto" dmnElementRef="aprobacion_monto">
+        <dc:Bounds height="80" width="180" x="160" y="100" />
+      </dmndi:DMNShape>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

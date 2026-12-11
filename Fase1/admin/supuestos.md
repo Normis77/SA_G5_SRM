@@ -35,3 +35,16 @@ Para los procesos BPMN 2 (Publicación de eventos), 3 (Adjudicación) y 4 (Emisi
 - Menor o igual a Q 25,000.00: aprobación automática del sistema o visto bueno simple del Comprador
 - De Q 25,000.01 a Q 150,000.00: requiere aprobación de Jefatura de Compras (Nivel 1)
 - Mayor a Q 150,000.00: requiere aprobación de Jefatura de Compras (Nivel 1) y Gerencia Financiera (Nivel 2)
+
+## 4. Metas Internas del Equipo (no son cifras del RFP)
+
+Estas metas se usan en la vista de motivación (Actividad 1.2) y en la cadena de valor (Actividad 2). **Deben citarse siempre como supuesto propio del grupo**, nunca como cifra publicada por la organización.
+
+| Meta | Valor asumido | Cómo se mide | Uso |
+| :--- | :--- | :--- | :--- |
+| Ahorro frente al precio de referencia | 8 % a 12 % | Reporte RF-08.12 (ahorro frente al precio de referencia) | Objetivo de la Actividad 1.2 y generador de margen de la Actividad 2 |
+| Reducción del tiempo de ciclo de compra y adjudicación | 30 % | Reporte RF-08.12 (tiempo de ciclo) | Objetivo de la Actividad 1.2 |
+| Proveedores activos con expediente vigente y aprobado | 100 % | Reporte RF-08.11 (proveedores por estado y vencimiento) | Objetivo de la Actividad 1.2 |
+| Disponibilidad | 99.5 % mensual / 99.9 % en cierres | Monitoreo de servicio (RNF-08) | Requisito del RFP, no meta propia |
+
+> Nota de coherencia: la disponibilidad no es una meta del equipo sino un requisito (RNF-08); se listó para que no se confunda con los tres indicadores propios.
