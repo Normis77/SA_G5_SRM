@@ -2,7 +2,7 @@
 
 ## 4.1 Vista lógica
 
-**Diagrama:** `logica.drawio`
+[Fuente editable](../arquitectura/logica.drawio) | [Ver diagrama](../arquitectura/logica.png)
 
 La vista lógica describe qué hace la plataforma SRM y cómo se divide su funcionalidad, sin referirse a servidores ni a tecnologías concretas. El sistema se descompone en los ocho módulos definidos en el RFP: Autenticación (RF-01), Portal de proveedores (RF-02), Categorías (RF-03), Eventos (RF-04), Subastas (RF-05), Operaciones y bodegas (RF-06), Documentos (RF-07) y Reportería (RF-08). Además existen tres servicios transversales que utilizan todos los módulos: Bitácora (RNF-06), Notificaciones y Reloj del servidor (RF-04.3).
 
@@ -23,7 +23,7 @@ El esquema relacional concreto (tablas, tipos de datos y tablas intermedias) no 
 
 ## 4.2 Vista de desarrollo
 
-**Diagrama:** `desarrollo.drawio`
+[Fuente editable](../arquitectura/desarrollo.drawio) | [Ver diagrama](../arquitectura/desarrollo.png)
 
 La vista de desarrollo muestra cómo se organiza el código fuente, cómo se reparte en repositorios y cómo llega a producción. Sigue el estilo seleccionado por el equipo: arquitectura hexagonal (puertos y adaptadores) desplegada como monolito modular, con el motor de subastas como servicio independiente.
 
@@ -50,7 +50,7 @@ El flujo de CI/CD es el siguiente: cada commit o pull request compila el código
 
 ## 4.3 Vista física
 
-**Diagrama:** `fisica.drawio`
+[Fuente editable](../arquitectura/fisica.drawio) | [Ver diagrama](../arquitectura/fisica.png)
 
 La vista física muestra dónde se ejecuta cada componente y cómo se comunican. La plataforma se despliega en una nube pública con una región principal de producción, una región secundaria para recuperación ante desastres y ambientes separados de pruebas y capacitación (RNF-17).
 

@@ -1,1 +1,0 @@
-Diagramas de componentes (.drawio) e imagenes para los 5 estilos arquitectonicos (monolitica, microservicios, hexagonal, tres capas y cebolla).

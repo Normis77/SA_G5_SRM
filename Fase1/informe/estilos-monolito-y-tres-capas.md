@@ -1,6 +1,6 @@
 ## 5.1 Estilo monolítico
 
-**Diagrama:** `monolito.drawio`
+[Fuente editable](../estilos/monolito.drawio) | [Ver diagrama](../estilos/monolito.png)
 
 ### Organización de los módulos
 
@@ -40,7 +40,7 @@ Todo el flujo ocurre dentro de un mismo proceso, lo que lo hace simple y rápido
 
 ## 5.4 Estilo de tres capas
 
-**Diagrama:** `tres-capas.drawio`
+[Fuente editable](../estilos/tres-capas.drawio) | [Ver diagrama](../estilos/tres-capas.png)
 
 ### Organización de los módulos
 
