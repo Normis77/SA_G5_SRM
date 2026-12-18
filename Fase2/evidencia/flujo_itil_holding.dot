@@ -1,0 +1,80 @@
+digraph Flujo_ITIL_Holding {
+    rankdir=LR;
+    fontname="DejaVu Sans";
+    node [fontname="DejaVu Sans", fontsize=10, style="rounded,filled", shape=box, margin="0.14,0.08"];
+    edge [fontname="DejaVu Sans", fontsize=9, color="#444444"];
+    compound=true;
+    nodesep=0.35;
+    ranksep=0.55;
+
+    label="Flujo Inter-Empresas ITIL y Escalamiento a Terceros (Holding Group SRM)";
+    labelloc="t";
+    fontsize=14;
+
+    // Carril 1: Empresa de Negocio, S.A.
+    subgraph cluster_negocio {
+        label="Empresa de Negocio, S.A.\n(Dirección de abastecimiento y consumo del servicio)";
+        style="rounded,filled";
+        color="#1F4E78";
+        fillcolor="#EBF2F8";
+        fontsize=11;
+
+        N_prov [label="Proveedor / Jefe de compras\n(ESC-001 · Paso 1)\nReporta falla en envío de ofertas", fillcolor="#FFFFFF", color="#1F4E78"];
+        N_adj  [label="Jefe de compras\n(ESC-001 · Paso 4 · CAS-002)\nDecide sobre evento afectado [PEND-001]\nAdjudicación (SER-013) espera ofertas", fillcolor="#FFFFFF", color="#1F4E78"];
+        N_aprob [label="Jefe de cuentas por pagar y Jefe de compras\n(ESC-002 · Paso 3 · CAS-006)\nEvalúan impacto en SER-014/SER-016\ny aprueban ventana fuera de cierres", fillcolor="#FFFFFF", color="#1F4E78"];
+    }
+
+    // Carril 2: Empresa Tecnológica, S.A.
+    subgraph cluster_tech {
+        label="Empresa Tecnológica, S.A.\n(Operación y soporte de plataforma SRM)";
+        style="rounded,filled";
+        color="#2E75B6";
+        fillcolor="#F4F8FC";
+        fontsize=11;
+
+        // Flujo ESC-001
+        T_mesa [label="Mesa de servicios TI\n(ESC-001 · Paso 2 · CAS-001)\nRegistra incidente Prioridad Alta\nConsulta CMS: SER-008, CI-008, KB-001", fillcolor="#FFF2CC", color="#BF9000"];
+        T_admin [label="Administrador de plataforma\n(ESC-001 · Paso 3 · CAS-001)\nRestauración inmediata con KB-001/KB-003\nOferta de prueba OK (22 min)", fillcolor="#E2EFDA", color="#548235"];
+        T_prob [label="Gestor de problemas\n(ESC-001 · Paso 5 · CAS-004)\nInvestiga causa raíz (capacidad Redis RNF-12)\nPropone cambio (separado de restauración)", fillcolor="#FCE4D6", color="#C65911"];
+        T_skms1 [label="Propietario del artículo\n(ESC-001 · Paso 6 · CAS-005)\nActualiza KB-001 y KB-003\n(Vigente · 16/12/2026)", fillcolor="#FFFFFF", color="#2E75B6"];
+
+        // Flujo ESC-002
+        T_int [label="Resp. integraciones empresariales\n(ESC-002 · Paso 1 · CAS-006)\nSolicita cambio interfaz ERP (CI-015)\nv1.2.0 -> v1.3.0 [ficticio]", fillcolor="#FFF2CC", color="#BF9000"];
+        T_cfg1 [label="Gestor de configuración\n(ESC-002 · Paso 2 · CMS)\nConsulta CMS y Vista impacto\n(IMP-011 a IMP-015: SER-009, 011, 014, 015, 016)", fillcolor="#FFFFFF", color="#2E75B6"];
+        T_cab [label="Aprobador de cambios\n(ESC-002 · Paso 4 · CAS-006)\nAprueba cambio (15/12/2026)\ny exige plan de reversión (RTO 4 h, RNF-09)", fillcolor="#E2EFDA", color="#548235"];
+        T_exec [label="Resp. integraciones empresariales\n(ESC-002 · Paso 5 · CAS-007/008)\nEjecuta en ventana 22:00-23:00 (RNF-08)\nVerifica OC y factura FEL + NTP (RNF-13)", fillcolor="#E2EFDA", color="#548235"];
+        T_cfg2 [label="Gestor de configuración\n(ESC-002 · Paso 6 · CAS-009)\nActualiza Elementos CI: CI-015 a v1.3.0\nFecha verificación: 16/12/2026", fillcolor="#FFFFFF", color="#2E75B6"];
+        T_skms2 [label="Propietario del artículo\n(ESC-002 · Paso 7 · CAS-010)\nRevisa KB-004\n(Vigente · 16/12/2026)", fillcolor="#FFFFFF", color="#2E75B6"];
+    }
+
+    // Carril 3: Terceros / Escalamiento
+    subgraph cluster_terceros {
+        label="Terceros y Escalamiento Externo";
+        style="rounded,filled";
+        color="#7F7F7F";
+        fillcolor="#F2F2F2";
+        fontsize=11;
+
+        E_aws [label="Proveedor Nube (AWS)\nEscalamiento infraestructura\n(Incidentes / Problemas)", fillcolor="#FFFFFF", color="#7F7F7F"];
+        E_erp [label="Equipo ERP Financiero (INT-04)\nCoordinación pruebas e interfaz\n(Cambios / Incidentes)", fillcolor="#FFFFFF", color="#7F7F7F"];
+        E_otros [label="Otros Terceros (Prácticas ITIL)\n• SAT/FEL (INT-08)\n• Firma electrónica (INT-09)\n• Active Directory / Google (Identidad)", fillcolor="#FFFFFF", color="#7F7F7F"];
+    }
+
+    // Conexiones ESC-001 (Azul/Naranja)
+    N_prov -> T_mesa [label="ESC-001 (1->2)", color="#C00000", penwidth=1.6];
+    T_mesa -> T_admin [label="2->3", color="#C00000", penwidth=1.6];
+    T_admin -> N_adj [label="3->4 (Restaurado)", color="#548235", penwidth=1.6];
+    T_admin -> T_prob [label="3->5 (Post-restauración)", color="#C65911", style=dashed, penwidth=1.4];
+    T_prob -> T_skms1 [label="5->6", color="#C65911", style=dashed, penwidth=1.4];
+    T_admin -> E_aws [label="Escala si es infra", color="#7F7F7F", style=dotted];
+    T_prob -> E_aws [label="Escala causa externa", color="#7F7F7F", style=dotted];
+
+    // Conexiones ESC-002 (Azul)
+    T_int -> T_cfg1 [label="ESC-002 (1->2)", color="#1F4E78", penwidth=1.6];
+    T_cfg1 -> N_aprob [label="2->3 (Impacto)", color="#1F4E78", penwidth=1.6];
+    N_aprob -> T_cab [label="3->4 (Aprob. negocio)", color="#1F4E78", penwidth=1.6];
+    T_cab -> T_exec [label="4->5", color="#1F4E78", penwidth=1.6];
+    T_exec -> T_cfg2 [label="5->6", color="#1F4E78", penwidth=1.6];
+    T_cfg2 -> T_skms2 [label="6->7", color="#1F4E78", penwidth=1.6];
+    T_exec -> E_erp [label="Coordina pruebas INT-04", color="#7F7F7F", style=dotted];
+}
